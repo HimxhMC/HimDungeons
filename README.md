@@ -3,6 +3,8 @@
 > 让房间自己决定怎么拼 —— 任意尺寸、任意形状、任意门位、原生三维，还能脚本化。
 >
 > Let the rooms decide how they connect — any size, any shape, any door position, native 3D, and scriptable.
+>
+> [This README.md is a new one. It will be updated to Modrinth and SpigotMC after v6.3 release is published.]
 
 **当前版本 / Version:**  [Releases](https://github.com/HimxhMC/HimDungeons/releases) · [Issues](https://github.com/HimxhMC/HimDungeons/issues) · [HimDSL](https://github.com/HimxhMC/HimDSL/wiki)
 
