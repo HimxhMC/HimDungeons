@@ -4,9 +4,9 @@
 >
 > Let the rooms decide how they connect — any size, any shape, any door position, native 3D, and scriptable.
 >
-> [This README.md is a new one. It will be updated to Modrinth and SpigotMC after v6.3 release is published.]
+> [THIS README IS A NEW ONE.IT WILL BE UPDATED IN MODRINTH AND SPIGOTMC AFTER V6.3 IS PUBLISHED.]
 
-**当前版本 / Version:**  [Releases](https://github.com/HimxhMC/HimDungeons/releases) · [Issues](https://github.com/HimxhMC/HimDungeons/issues) · [HimDSL](https://github.com/HimxhMC/HimDSL/wiki)
+**最新版本、更新日志与问题反馈 / Latest release, changelog & issues:** [Releases](https://github.com/HimxhMC/HimDungeons/releases) · [Issues](https://github.com/HimxhMC/HimDungeons/issues) · [HimDSL](https://github.com/HimxhMC/HimDSL/wiki)
 
 ---
 
@@ -33,14 +33,14 @@ HimDungeons takes a fundamentally different approach: each room declares where i
 
 ---
 
-## 功能总览（v6.3）· Feature Overview
+## 功能总览 · Feature Overview
 
 | 模块 / Module | 能力 / Capabilities |
 |---|---|
 | 生成内核 / Generator | 门锚点双向匹配、四向旋转、原生三维、AABB 防重叠、可选 BFS 连通性校验、世界池复用、异步生成、NMS 快速粘贴、房间/装饰全局次数约束、分支前瞻回溯、死路修复与连接走廊 / Bidirectional door anchoring, 4-way rotation, native 3D, AABB overlap prevention, optional BFS connectivity check, world pool reuse, async generation, NMS fast paste, global count constraints for rooms/decorations, branch lookahead with backtracking, dead-end fixing and connecting corridors |
 | 目标系统 / Objectives | 统一条件列表：破坏/放置/交互/实体/背包/方块状态/回出生点/Boss；AND/OR、顺序/并行、随机次数、房间与房间类型限定、橙色 BossBar、生成后目标定位 / Unified condition list: break/place/interact/entity/inventory/block state/return to spawn/Boss; AND/OR, sequential/parallel, random counts, room and room-type restrictions, orange BossBar, post-generation objective locating |
 | 玩法 / Gameplay | 多人组队、计时与倒计时警告、超时动作、失败惩罚、存档点/重生模式、Boss 与分阶段、战利品表、奖励与首通加成、按人数缩放、原版 GameRule 覆盖、导航指南针与 ActionBar 距离 / Multiplayer teams, timer and countdown warnings, timeout actions, failure penalties, checkpoints/respawn modes, Boss and phases, loot tables, rewards and first-clear bonus, party-size scaling, vanilla GameRule overrides, navigation compass and ActionBar distance |
-| 编辑器 GUI / Editor | 箱子 GUI + Paper 原生 Dialog 编辑器、内联配置表单、返回/退出自动保存、列表条目直接点击、副操作文字链接、GameRule 分页页、房间/门/箱子/出生点/装饰/列表/映射表/脚本/打包/开放平台全可视化 / Chest GUI + Paper native Dialog editor, inline config forms, auto-save on back/exit, direct-click list entries, text links for secondary actions, GameRule paged page, full visualization for rooms/doors/chests/spawn points/decorations/lists/mapping tables/scripts/packaging/open platform |
+| 编辑器 GUI / Editor | 箱子 GUI + Paper 原生 Dialog 编辑器、顶部窄翻页与紧凑单行条目、底部操作按钮行、内联配置表单、返回/退出自动保存、GameRule 分页页、脚本多行编辑器与语法高亮/高亮配色、房间/门/箱子/出生点/装饰/列表/映射表/脚本/打包/开放平台全可视化 / Chest GUI + Paper native Dialog editor, top compact pagination and single-line rows, bottom action row, inline config forms, auto-save on back/exit, GameRule paged page, multi-line script editor with syntax highlighting and highlight palette, full visualization for rooms/doors/chests/spawn points/decorations/lists/mapping tables/scripts/packaging/open platform |
 | HimDSL 脚本 / Scripting | 内置脚本运行时（有原生 HimDSL 插件时自动休眠）、结构体/构造链/继承/泛型/强制转换、`print`/`say`/`runcmd` 等内置函数、地牢启动自动运行 `<dungeon>/code`、服务器启动运行 `onServerLoad.himdsl` / Built-in script runtime (auto-dormant when native HimDSL plugin is present), structs/constructor chaining/inheritance/generics/casts, built-in functions such as `print`/`say`/`runcmd`, auto-run `<dungeon>/code` on dungeon start, run `onServerLoad.himdsl` on server start |
 | 多插件生态 / Providers | MythicMobs 4.x/5.x、Slimefun、ItemsAdder / Mimic 自定义方块、Vault、PlaceholderAPI、Parties 快照导入、自带队伍系统 / MythicMobs 4.x/5.x, Slimefun, ItemsAdder / Mimic custom blocks, Vault, PlaceholderAPI, Parties snapshot import, built-in party system |
 | 开放平台 / Open Platform | 从 GitHub Releases 搜索/下载第三方地牢包，直链优先 + API 回退、多线程 Range 分段下载与断点续传、SHA256 校验、安全解压、异常文件扫描、NBT 可读化、脚本人工核查、未核查禁止启动、导出打包向导 / Search/download third-party dungeon packs from GitHub Releases, direct link first + API fallback, multi-threaded Range segmented download with resume, SHA256 verification, safe extraction, abnormal file scanning, NBT readability conversion, manual script review, unverified packs cannot start, export packaging wizard |
@@ -220,21 +220,25 @@ Distance-type navigation is off by default; objective positions are only generat
 - **两种模式**：默认箱子 GUI；当服务端为 Paper 1.21.7+、客户端协议 ≥ 771（1.21.6+）且全局配置 `editor.dialog-gui: true` 时，自动切换为 Paper 原生 Dialog 对话框界面，否则回退箱子 GUI。
 - **全可视化编辑**：根配置、世界池、GameRule、地牢实例、房间/门/箱子/出生点/存档点/装饰/连接规则、列表编辑器、映射表编辑器、脚本列表、钩子总览与详情、开放平台（下载/搜索/已下载包/核查/NBT/脚本审查）、打包向导。
 - **Dialog 体验**：
-  - 非列表页按功能分区展示「图标 + 加粗标题 + 说明 + 可点击文字」，底部保留紧凑按钮；列表页条目直接平铺为图标行，点击名称/lore/链接直接打开条目，右键/Shift 类操作改为条目内彩色文字链接。
-  - 配置分类页在 Dialog 下渲染为内联表单（开关/输入框/枚举下拉），复杂项以「打开」按钮跳转子编辑器；底部「保存并返回」应用并保存，Esc 被禁用。
-  - 返回上一级或点击「关闭」自动静默保存当前实例/根配置（按页面层级深度触发）。
-  - 脚本编辑器（`/dg edit` 主菜单槽 14 与实例页槽 33）列出脚本并支持分页、新建、搜索过滤、多行编辑与语法高亮刷新、保存后自动编译检查；超长脚本回退书本编辑器。编辑器支持 `&` 颜色码，保存时转换为 `§`（保护 `&&`）。
-  - GameRule 页列出参考世界全部规则（含高版本新增），布尔/数值左键切换或输入，支持清除单项与全部、保存、返回。
+  - **列表布局**：翻页固定在正文顶部第一行的窄文字链 `[上一页] 第 x / y 页 [下一页]`，每条条目只显示名称与副操作链接，完整说明放进鼠标悬停提示，每页 6 条。
+  - **Footer 固定按钮**：返回/切换页面、确认/取消、关闭/退出等按钮放进 Dialog 的 Footer（滚动区之外，始终可见）。Footer 只有 1 个操作按钮时（如只有「返回」）用 `notice`，宽 200；正好 2 个操作时（如「保存 + 返回」「添加 + 返回」「确认 + 取消」）用 `confirmation`，两个按钮并排固定在 Footer 同一行，各宽 150；操作超过 2 个时把 53 槽（其次 52 槽）的返回/退出/保存并返回按钮固定在 Footer（宽 200），其余按钮放在正文下方可滚动按钮区并按数量自动分 2/3 列。
+  - **非列表页**：按功能分区展示图标行与可点击文字，正文超过 7 条时同样在顶部翻页；游戏内 Dialog 不提供“左键/右键”混用提示，副操作改为条目内彩色文字链接。
+  - **内联配置表单**：配置分类页在 Dialog 下渲染为内联表单（开关/输入框/枚举下拉），每页 7 项并在顶部翻页（翻页时保留已填内容），复杂项以「打开」按钮跳转子编辑器；底部「保存并返回」应用并保存，Esc 被禁用。
+  - **自动保存**：返回上一级或点击「关闭」自动静默保存当前实例/根配置（按页面层级深度触发）。
+  - **脚本编辑器**：`/dg edit` 主菜单槽 14 与实例页槽 33 进入脚本列表，支持分页、新建、搜索过滤、多行编辑、语法高亮刷新、保存后自动编译检查；超长脚本回退书本编辑器。颜色码统一使用 `\u00a7x` 转义写法（`\u00a7` 后接 `0-9` / `a-f` 颜色或 `k-o` 格式码，大小写均可），保存时还原为 `§x`，编辑器内即时以对应颜色高亮；不把 `&a` 等 `&` 写法当颜色码处理，避免与脚本逻辑/按位运算混淆。编辑器提供「复制全文」（复制去除高亮码后的原文）、「刷新颜色」与「高亮颜色」设置（注释/字符串/数字/关键字/类型/调用/普通文本，保存到 `config.yml` 的 `editor.highlight.*`）。
+  - **GameRule 页**：列出参考世界全部规则（含高版本新增），布尔/数值左键切换或输入，支持清除单项与全部、保存、返回。
 - **编辑脚本权限**：`himdungeons.script.edit` + `himdungeons.admin` + OP + 创造模式。
 
 - **Two modes**: chest GUI by default; when the server is Paper 1.21.7+, the client protocol is ≥ 771 (1.21.6+), and the global config `editor.dialog-gui: true`, it automatically switches to Paper's native Dialog interface, otherwise it falls back to the chest GUI.
 - **Full visual editing**: root config, world pool, GameRule, dungeon instance, rooms/doors/chests/spawn points/checkpoints/decorations/connection rules, list editor, mapping table editor, script list, hook overview and details, open platform (download/search/downloaded packs/review/NBT/script review), packaging wizard.
 - **Dialog experience**:
-  - Non-list pages are organized into functional sections showing "icon + bold title + description + clickable text", with compact buttons kept at the bottom; list-page entries are laid out directly as icon rows, clicking the name/lore/link opens the entry directly, and right-click/Shift-style actions become colored text links within the entry.
-  - Config category pages render as inline forms under Dialog (toggles/inputs/enum dropdowns), with complex items jumping to a sub-editor via an "Open" button; the bottom "Save and Back" applies and saves, and Esc is disabled.
-  - Going back one level or clicking "Close" automatically and silently saves the current instance/root config (triggered by page hierarchy depth).
-  - The script editor (`/dg edit` main menu slot 14 and instance page slot 33) lists scripts with paging, creation, search filtering, multi-line editing with syntax highlighting refresh, and auto-compile checking on save; very long scripts fall back to the book editor. The editor supports `&` color codes, converted to `§` on save (protecting `&&`).
-  - The GameRule page lists all rules of the reference world (including those added in higher versions); left-click toggles or inputs booleans/numbers, with support for clearing a single item or all, saving, and going back.
+  - **List layout**: pagination is anchored at the top of the body as a narrow clickable line `[Previous page] x / y [Next page]`; each entry shows only the name and secondary action link, with the full lore moved into hover tooltips, 6 entries per page.
+  - **Pinned footer buttons**: back/navigation, confirm/cancel and close/exit buttons are placed in the Dialog footer (outside the scroll area, always visible). With one footer action (e.g. only "Back") the dialog uses `notice` with a 200-wide button; with exactly two actions (e.g. "Save + Back", "Add + Back", "Confirm + Cancel") it uses `confirmation`, showing both buttons side by side on one footer row at 150 width each; with more than two actions, the slot 53 (then 52) back/exit/save-and-back button is pinned in the footer (width 200) while the remaining actions stay in the scrollable action grid below the body (auto 2/3 columns by count).
+  - **Non-list pages**: functional sections with icon rows and clickable text; when the body exceeds 7 rows it is paginated at the top too; right-click/Shift-style actions become colored text links inside entries.
+  - **Inline config forms**: config category pages render as inline forms under Dialog (toggles/inputs/enum dropdowns), 7 inputs per page with top pagination that keeps edited values across pages, with complex items jumping to a sub-editor via an "Open" button; the bottom "Save and Back" applies and saves, and Esc is disabled.
+  - **Auto-save**: going back one level or clicking "Close" automatically and silently saves the current instance/root config (triggered by page hierarchy depth).
+  - **Script editor**: `/dg edit` main menu slot 14 and instance page slot 33 open the script list, with paging, creation, search filtering, multi-line editing, syntax highlighting refresh, and auto-compile checking on save; very long scripts fall back to the book editor. Color codes use the `\u00a7x` escaped form (`\u00a7` followed by `0-9` / `a-f` color or `k-o` format, case-insensitive), restored to `§x` on save and highlighted in their color in the editor; `&a`-style `&` codes are not treated as color codes to avoid ambiguity with script logic/bitwise operations. The editor offers "Copy full text" (copies the plain text without highlight codes), "Refresh colors", and a highlight palette (comment/string/number/keyword/type/call/plain saved to `editor.highlight.*` in `config.yml`).
+  - **GameRule page**: lists all rules of the reference world (including those added in higher versions); left-click toggles or inputs booleans/numbers, with support for clearing a single item or all, saving, and going back.
 - **Script editing permission**: `himdungeons.script.edit` + `himdungeons.admin` + OP + creative mode.
 
 ---
@@ -243,7 +247,7 @@ Distance-type navigation is off by default; objective positions are only generat
 
 内置 HimDSL 运行时（位于 `com.him.dungeons.himdsl`）；存在原生 HimDSL 插件时内置运行时自动休眠，零冲突。
 
-Built-in HimDSL runtime (located in `com.him.dungeons.himdsl`); when a native HimDSL plugin is present, the built-in runtime automatically goes dormant — zero conflict.
+Built-in HimDSL runtime (located at `com.him.dungeons.himdsl`); when a native HimDSL plugin is present, the built-in runtime automatically goes dormant — zero conflict.
 
 ```java
 struct Base {
@@ -417,18 +421,18 @@ ObjectiveAPI.notifyBlockState(world, fromMaterial, toMaterial);
 mvn clean package
 ```
 
-项目目录提供 `build.bat`（需本机安装 Java 21），产物为 `target/HimDungeons-6.3.jar`。
+项目目录提供 `build.bat`（需本机安装 Java 21），产物为 `target/HimDungeons-<版本>.jar`。
 
-The project directory provides `build.bat` (requires Java 21 installed locally), producing `target/HimDungeons-6.3.jar`.
+The project directory provides `build.bat` (requires Java 21 installed locally), producing `target/HimDungeons-<version>.jar`.
 
 ### 安装 · Install
 
-1. 将 `HimDungeons-6.3.jar` 放入 `plugins/`，启动服务器生成默认配置与示例地牢 `example_dungeon`。
+1. 将构建得到的 `HimDungeons-*.jar` 放入 `plugins/`，启动服务器生成默认配置与示例地牢 `example_dungeon`。
 2. 执行 `/dg start example_dungeon` 试跑。
 3. 创建自己的地牢：`/dg create <地牢名>`。
 4. 打开 `/dg edit` 可视化编辑房间、门、箱子、出生点、目标、GameRule、开放平台等。
 
-1. Put `HimDungeons-6.3.jar` into `plugins/`, start the server to generate the default config and the sample dungeon `example_dungeon`.
+1. Put the built `HimDungeons-*.jar` into `plugins/`, start the server to generate the default config and the sample dungeon `example_dungeon`.
 2. Run `/dg start example_dungeon` for a trial run.
 3. Create your own dungeon: `/dg create <dungeonName>`.
 4. Open `/dg edit` to visually edit rooms, doors, chests, spawn points, objectives, GameRule, the open platform, etc.
@@ -444,7 +448,8 @@ Main command `/himdungeons`, aliases `/dungeon`, `/dg`.
 | `/dg start <地牢名> [single\|multi\|party]` | 启动地牢（默认 `single`）；多人加入需确认 / Start a dungeon (default `single`); multiplayer joining needs confirmation | `himdungeons.start` |
 | `/dg party confirm` | 确认以当前队伍进入待启动地牢 / Confirm entering the pending dungeon with the current party | `himdungeons.start` |
 | `/dg leave` | 离开当前地牢 / Leave the current dungeon | `himdungeons.leave` |
-| `/dg edit [地牢名]` | 打开管理 GUI 编辑器 / Open the admin GUI editor | `himdungeons.admin` |
+| `/dg edit [地牢名]` | 打开管理 GUI 编辑器（含商店/配方与各页面子命令，如 `/dg edit <地牢> shop|recipe ...`） / Open the admin GUI editor (including shop/recipe and page subcommands) | `himdungeons.admin` |
+| `/dg shop [商店ID]` | 在地牢内打开商店；管理员 `/dg shop <地牢> <商店ID>` 预览 / Open a dungeon shop; admin preview with `/dg shop <dungeon> <shopId>` | `himdungeons.start`（管理员预览 `himdungeons.admin`） |
 | `/dg create <地牢名>` | 创建地牢目录与默认配置 / Create a dungeon directory and default config | `himdungeons.admin` |
 | `/dg reload [地牢名]` | 重载全局/地牢配置与语言 / Reload global/dungeon config and language | `himdungeons.admin` |
 | `/dg list` | 列出全部地牢 / List all dungeons | `himdungeons.admin` |
@@ -508,6 +513,14 @@ platform:
   download-threads: 8       # 1~32
 editor:
   dialog-gui: true          # Paper 1.21.7+ 且客户端 1.21.6+ 启用 Dialog 编辑器
+  highlight:                # 脚本编辑器高亮颜色（0-9 / a-f）
+    comment: "7"
+    string: "a"
+    number: "6"
+    keyword: "d"
+    type: "b"
+    call: "e"
+    plain: "f"
 himdsl:
   book:
     page-mode: safe         # safe / compact
@@ -522,6 +535,7 @@ himdsl:
 # NMS LevelChunkSection direct write, auto-fallback when unstable
 # 1~32
 # Paper 1.21.7+ and client 1.21.6+ enables the Dialog editor
+# script editor highlight colors (0-9 / a-f)
 # safe / compact
 ```
 
@@ -587,6 +601,41 @@ dungeonInstance:
   actionBarObjectiveDistance: false
   compassToBoss: false
   compassToObjective: false
+  # 商店（编辑后无需热重载，重新打开商店即生效）
+  shops:
+    main:
+      title: "&a地牢商店"
+      currency: vault          # vault / points / exp
+      allow-sell: true
+      bulk-discount: true
+      bulk-threshold: 5
+      bulk-step: 0.05
+      bulk-max: 0.5
+      exp-rate: 0.0
+      bulk-count: 8
+      entries:
+        "1":
+          rewards:
+            "0":
+              ==: org.bukkit.inventory.ItemStack
+              DataVersion: 3955
+              id: minecraft:bread
+              Count: 1b
+          buy: 10.0
+          sell: 3.0
+          exp-buy: 0
+          exp-sell: 0
+  # 地牢限定配方（编辑后无需热重载，下次进入地牢生效）
+  recipes:
+    "1":
+      type: workbench          # workbench / furnace / smoker / blast_furnace
+      shaped: true
+      grid:
+        "0": { ==: org.bukkit.inventory.ItemStack, id: minecraft:iron_ingot, Count: 1b }
+        "4": { ==: org.bukkit.inventory.ItemStack, id: minecraft:stick, Count: 1b }
+      result: { ==: org.bukkit.inventory.ItemStack, id: minecraft:iron_sword, Count: 1b }
+      time: 200
+      exp: 0
 ```
 
 ```
