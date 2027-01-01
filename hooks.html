@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生命周期钩子（30） · HimDungeons API</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">HimDungeons API</a>
+    <div class="brand-sub">开发者文档 · v6.3</div>
+    <nav>
+      <div class="nav-group">开始</div>
+      <a href="index.html">概览与快速开始</a>
+      <div class="nav-group">API 参考</div>
+      <a href="api.html">静态 API 门面</a>
+      <a href="events.html">Bukkit 事件（15）</a>
+      <a class="active" href="hooks.html">生命周期钩子（30）</a>
+      <a href="himdsl.html">HimDSL 与占位符</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div>Paper / Spigot 1.20+ · Java 21</div>
+      <div style="margin-top:6px"><a href="https://github.com/HimxhMC/HimDungeons">GitHub 仓库</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb"><a href="index.html">HimDungeons API</a> / 生命周期钩子</div>
+    <h1>生命周期钩子（30）</h1>
+    <p class="lead">包名：<code>com.him.dungeons.api.hook</code>。30 个函数式接口定义在 <code>DungeonHooks</code>，按 L1~L5 分级，覆盖世界创建、生成、粘贴、房间、玩家、Boss 与目标的全流程。</p>
+
+    <h2 id="rules">统一约定</h2>
+    <ul>
+      <li>所有钩子通过 <code>HimDungeons.getInstance().getHookRegistry()</code> 注册与注销。</li>
+      <li>同一事件的多监听器按<b>注册顺序</b>依次执行。</li>
+      <li>任意监听器抛出的异常会被隔离并记录，不影响其他监听器与主流程。</li>
+      <li>“否决”语义通过修改上下文对象的 <code>cancelled</code> / <code>rejected</code> 字段实现。</li>
+      <li>每个 <code>onXxx(Listener)</code> 都有对应的 <code>offXxx(Listener)</code> 用于注销。</li>
+    </ul>
+
+<pre><code>HimDungeons plugin = HimDungeons.getInstance();
+DungeonHookRegistry hooks = plugin.getHookRegistry();
+
+DungeonHooks.RoomSelect selector = ctx -&gt; {
+    if (ctx.poolType.equals("normal") &amp;&amp; ctx.dungeon.attrs.containsKey("noCombat")) {
+        ctx.rejected = true;                   // 否决候选房间模板
+    }
+};
+hooks.onRoomSelect(selector);                  // 注册
+hooks.offRoomSelect(selector);                 // 注销</code></pre>
+
+    <h2 id="registry">注册中心 API</h2>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>onXxx(DungeonHooks.Xxx h)</code></td><td>注册监听器，例如 <code>onRoomSelect</code>、<code>onBeforeEnter</code>、<code>onBossSpawn</code>。</td></tr>
+      <tr><td><code>offXxx(DungeonHooks.Xxx h)</code></td><td>注销监听器，例如 <code>offRoomSelect</code>、<code>offBeforeEnter</code>。</td></tr>
+      <tr><td><code>countAll()</code></td><td>全部已注册监听器数量。</td></tr>
+      <tr><td><code>count(DungeonHookRegistry.HookType type)</code></td><td>某一钩子类型的监听器数量。</td></tr>
+      <tr><td><code>getHooks(HookType type)</code></td><td>某一类型的监听器列表副本。</td></tr>
+      <tr><td><code>removeHook(HookType type, int index)</code></td><td>按下标移除单个监听器。</td></tr>
+      <tr><td><code>clearType(HookType type)</code></td><td>清空某一类型，返回移除数量。</td></tr>
+      <tr><td><code>clearAllTypes()</code></td><td>清空全部类型，返回移除数量。</td></tr>
+      <tr><td><code>clearAll()</code></td><td>清空全部监听器。</td></tr>
+    </table>
+    <p><code>DungeonHookRegistry.HookType</code> 枚举覆盖全部 30 个钩子（如 <code>BEFORE_CREATE_WORLD</code>、<code>ROOM_SELECT</code>、<code>BOSS_SPAWN</code>、<code>OBJECTIVE_COMPLETE</code> 等），用于查询/调试管理。</p>
+
+    <h2 id="l1">L1 实例级（9）</h2>
+    <table>
+      <tr><th>钩子</th><th>触发时机</th><th>线程</th><th>上下文 / 说明</th></tr>
+      <tr><td><code>BeforeCreateWorld</code></td><td>世界创建之前。</td><td><span class="tag ok">主线程</span></td><td><code>DungeonContext</code>；<code>world</code> 尚未创建，可读取 <code>worldName</code>/<code>dungeonName</code>。</td></tr>
+      <tr><td><code>AfterCreateWorld</code></td><td>世界创建并应用设置之后。</td><td><span class="tag ok">主线程</span></td><td><code>DungeonContext</code>；<code>ctx.world</code> 可用。</td></tr>
+      <tr><td><code>BeforeGenerate</code></td><td>异步生成任务开始、房间池扫描之前。</td><td><span class="tag warn">异步</span></td><td><code>DungeonContext</code>；勿直接操作世界/实体。</td></tr>
+      <tr><td><code>AfterGenerate</code></td><td>全部房间放置完成、尚未粘贴。</td><td><span class="tag warn">异步</span></td><td><code>DungeonContext</code>；<code>ctx.placedRooms</code> 可读。</td></tr>
+      <tr><td><code>BeforePaste</code></td><td>即将开始粘贴。</td><td><span class="tag warn">异步</span></td><td><code>DungeonContext</code>。</td></tr>
+      <tr><td><code>AfterPaste</code></td><td>粘贴全部完成。</td><td><span class="tag warn">异步</span></td><td><code>DungeonContext</code>。</td></tr>
+      <tr><td><code>DungeonReady</code></td><td>实例就绪、玩家传送前。</td><td><span class="tag ok">主线程</span></td><td><code>DungeonContext</code>；<code>spawnLocation</code> 可用。</td></tr>
+      <tr><td><code>BeforeDestroy</code></td><td>世界销毁之前。</td><td><span class="tag ok">主线程</span></td><td><code>DungeonContext</code>。</td></tr>
+      <tr><td><code>AfterDestroy</code></td><td>世界销毁并清理完毕。</td><td><span class="tag ok">主线程</span></td><td><code>DungeonContext</code>。</td></tr>
+    </table>
+
+    <h2 id="l2">L2 房间级（10）</h2>
+    <table>
+      <tr><th>钩子</th><th>触发时机</th><th>线程</th><th>上下文</th></tr>
+      <tr><td><code>RoomSelect</code></td><td>每次从候选池选中模板时。</td><td><span class="tag warn">异步</span></td><td><code>RoomSelectContext</code></td></tr>
+      <tr><td><code>RoomPlaced</code></td><td>房间被加入 <code>placedRooms</code> 时。</td><td><span class="tag warn">异步</span></td><td><code>RoomContext</code></td></tr>
+      <tr><td><code>RoomPasted</code></td><td>单个房间粘贴完成时。</td><td><span class="tag ok">主线程</span></td><td><code>RoomContext</code></td></tr>
+      <tr><td><code>ChestFill</code></td><td>单条战利品填充前。</td><td><span class="tag ok">主线程</span></td><td><code>ChestFillContext</code></td></tr>
+      <tr><td><code>BlockInteract</code></td><td>玩家左键/右键方块。</td><td><span class="tag ok">主线程</span></td><td><code>BlockInteractContext</code></td></tr>
+      <tr><td><code>BlockPlace</code></td><td>玩家放置方块。</td><td><span class="tag ok">主线程</span></td><td><code>BlockPlaceContext</code></td></tr>
+      <tr><td><code>BlockBreak</code></td><td>玩家破坏方块。</td><td><span class="tag ok">主线程</span></td><td><code>BlockBreakContext</code></td></tr>
+      <tr><td><code>EntityDeath</code></td><td>任意实体死亡。</td><td><span class="tag ok">主线程</span></td><td><code>EntityDeathContext</code></td></tr>
+      <tr><td><code>RegionEnter</code></td><td>玩家进入房间区域。</td><td><span class="tag ok">主线程</span></td><td><code>RegionContext</code></td></tr>
+      <tr><td><code>RegionLeave</code></td><td>玩家离开房间区域。</td><td><span class="tag ok">主线程</span></td><td><code>RegionContext</code></td></tr>
+    </table>
+
+    <div class="callout warn">
+      <strong>异步线程：</strong><code>BeforeGenerate</code>、<code>AfterGenerate</code>、<code>BeforePaste</code>、<code>AfterPaste</code>、<code>RoomSelect</code>、<code>RoomPlaced</code> 在异步线程触发。需要访问 Bukkit API 时，请通过 <code>Bukkit.getScheduler().runTask(plugin, ...)</code> 切回主线程。
+    </div>
+
+    <h3>L2 上下文对象</h3>
+
+    <h4>RoomSelectContext</h4>
+    <table>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td><code>dungeon</code></td><td><code>DungeonContext</code></td><td>当前实例上下文。</td></tr>
+      <tr><td><code>fromRoom</code></td><td><code>RoomInstance</code></td><td>从哪个房间的门扩展出来。</td></tr>
+      <tr><td><code>doorIdx</code></td><td><code>int</code></td><td>出发门索引。</td></tr>
+      <tr><td><code>poolType</code></td><td><code>String</code></td><td>候选池类型。</td></tr>
+      <tr><td><code>originalBaseName</code></td><td><code>String</code></td><td>原本选中的模板名。</td></tr>
+      <tr><td><code>baseName</code></td><td><code>String</code></td><td>可写：替换为其他模板名。</td></tr>
+      <tr><td><code>rejected</code></td><td><code>boolean</code></td><td>可写：<code>true</code> 否决该候选，重新选择。</td></tr>
+    </table>
+
+    <h4>RoomContext</h4>
+    <table>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td><code>dungeon</code></td><td><code>DungeonContext</code></td><td>当前实例上下文。</td></tr>
+      <tr><td><code>room</code></td><td><code>RoomInstance</code></td><td>已放置 / 已粘贴的房间。</td></tr>
+    </table>
+
+    <h4>ChestFillContext</h4>
+    <table>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td><code>dungeon</code></td><td><code>DungeonContext</code></td><td>当前实例上下文。</td></tr>
+      <tr><td><code>room</code></td><td><code>RoomInstance</code></td><td>战利品所在房间。</td></tr>
+      <tr><td><code>worldLocation</code></td><td><code>Location</code></td><td>填充目标坐标。</td></tr>
+      <tr><td><code>originalItem</code></td><td><code>Material</code></td><td>原始物品类型。</td></tr>
+      <tr><td><code>originalAmount</code></td><td><code>int</code></td><td>原始数量。</td></tr>
+      <tr><td><code>originalChance</code></td><td><code>int</code></td><td>原始概率。</td></tr>
+      <tr><td><code>cancelled</code></td><td><code>boolean</code></td><td>可写：<code>true</code> 跳过本条填充。</td></tr>
+      <tr><td><code>item</code></td><td><code>Material</code></td><td>可写：替换物品类型。</td></tr>
+      <tr><td><code>amount</code></td><td><code>int</code></td><td>可写：替换数量。</td></tr>
+      <tr><td><code>chance</code></td><td><code>int</code></td><td>可写：替换概率。</td></tr>
+    </table>
+
+    <h4>BlockInteractContext / BlockPlaceContext / BlockBreakContext</h4>
+    <table>
+      <tr><th>上下文</th><th>字段</th></tr>
+      <tr><td><code>BlockInteractContext</code></td><td><code>dungeon</code>、<code>player</code>、<code>block</code>、<code>action</code>（Bukkit <code>Action</code>）、<code>cancelled</code></td></tr>
+      <tr><td><code>BlockPlaceContext</code></td><td><code>dungeon</code>、<code>player</code>、<code>block</code>、<code>item</code>（<code>ItemStack</code>）、<code>cancelled</code></td></tr>
+      <tr><td><code>BlockBreakContext</code></td><td><code>dungeon</code>、<code>player</code>、<code>block</code>、<code>cancelled</code></td></tr>
+    </table>
+    <p>三个上下文的 <code>cancelled = true</code> 分别取消交互、放置、破坏。</p>
+
+    <h4>EntityDeathContext</h4>
+    <table>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td><code>dungeon</code></td><td><code>DungeonContext</code></td><td>当前实例上下文。</td></tr>
+      <tr><td><code>entity</code></td><td><code>LivingEntity</code></td><td>死亡的实体。</td></tr>
+      <tr><td><code>killer</code></td><td><code>Player</code></td><td>击杀者，可能为 <code>null</code>。</td></tr>
+      <tr><td><code>cancelled</code></td><td><code>boolean</code></td><td>可写：<code>true</code> 取消掉落/XP。</td></tr>
+      <tr><td><code>dropItems</code></td><td><code>boolean</code></td><td>可写，默认 <code>true</code>；控制物品掉落。</td></tr>
+      <tr><td><code>dropExp</code></td><td><code>boolean</code></td><td>可写，默认 <code>true</code>；控制经验掉落。</td></tr>
+    </table>
+
+    <h4>RegionContext</h4>
+    <table>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td><code>dungeon</code></td><td><code>DungeonContext</code></td><td>当前实例上下文。</td></tr>
+      <tr><td><code>player</code></td><td><code>Player</code></td><td>触发玩家。</td></tr>
+      <tr><td><code>room</code></td><td><code>RoomInstance</code></td><td>当前触发房间。</td></tr>
+      <tr><td><code>other</code></td><td><code>RoomInstance</code></td><td>进入时为来源房间，离开时为目标房间；可能为 <code>null</code>。</td></tr>
+      <tr><td><code>phase</code></td><td><code>RegionContext.Phase</code></td><td><code>ENTER</code> 或 <code>LEAVE</code>。</td></tr>
+      <tr><td><code>cancelled</code></td><td><code>boolean</code></td><td>可写：取消本次区域事件处理。</td></tr>
+    </table>
+
+    <h2 id="l3">L3 玩家级（7）</h2>
+    <table>
+      <tr><th>钩子</th><th>触发时机</th><th>线程</th><th>上下文与语义</th></tr>
+      <tr><td><code>BeforeEnter</code></td><td>玩家进入前。</td><td><span class="tag ok">主线程</span></td><td><code>PlayerHookContext</code>；<code>cancelled=true</code> 否决进入。</td></tr>
+      <tr><td><code>AfterEnter</code></td><td>玩家进入后。</td><td><span class="tag ok">主线程</span></td><td><code>PlayerHookContext</code>。</td></tr>
+      <tr><td><code>BeforeLeave</code></td><td>玩家离开前。</td><td><span class="tag ok">主线程</span></td><td><code>PlayerHookContext</code>；<code>cancelled=true</code> 否决离开。</td></tr>
+      <tr><td><code>AfterLeave</code></td><td>玩家离开后。</td><td><span class="tag ok">主线程</span></td><td><code>PlayerHookContext</code>。</td></tr>
+      <tr><td><code>Finish</code></td><td>玩家通关结算完成、奖励发放后。</td><td><span class="tag ok">主线程</span></td><td><code>PlayerHookContext</code>。</td></tr>
+      <tr><td><code>Offline</code></td><td>玩家离线。</td><td><span class="tag ok">主线程</span></td><td><code>PlayerHookContext</code>。</td></tr>
+      <tr><td><code>Online</code></td><td>玩家重新上线并成功重入。</td><td><span class="tag ok">主线程</span></td><td><code>PlayerHookContext</code>。</td></tr>
+    </table>
+    <p><code>PlayerHookContext</code> 字段：<code>dungeon: DungeonContext</code>、<code>player: Player</code>、<code>cancelled: boolean</code>。</p>
+
+    <h2 id="l4">L4 Boss 级（2）</h2>
+    <table>
+      <tr><th>钩子</th><th>触发时机</th><th>线程</th><th>上下文与语义</th></tr>
+      <tr><td><code>BossSpawn</code></td><td>Boss 生成完成、注册前。</td><td><span class="tag ok">主线程</span></td><td><code>BossHookContext</code>；可替换 <code>ctx.boss</code>，<code>cancelled=true</code> 跳过注册/生成。</td></tr>
+      <tr><td><code>BossDefeat</code></td><td>Boss 死亡时。</td><td><span class="tag ok">主线程</span></td><td><code>BossHookContext</code>；<code>cancelled=true</code> 阻止进入结算。</td></tr>
+    </table>
+    <p><code>BossHookContext</code> 字段：<code>dungeon: DungeonContext</code>、<code>bossRoom: RoomInstance</code>、<code>spawnLocation: Location</code>、<code>boss: LivingEntity</code>、<code>cancelled: boolean</code>。</p>
+
+    <h2 id="l5">L5 目标级（2）</h2>
+    <table>
+      <tr><th>钩子</th><th>触发时机</th><th>线程</th><th>说明</th></tr>
+      <tr><td><code>ObjectiveComplete</code></td><td>主目标完成（Boss 已死且外部调用 <code>markObjectiveComplete</code>）。</td><td><span class="tag ok">主线程</span></td><td><code>ObjectiveContext.type = COMPLETE</code>。</td></tr>
+      <tr><td><code>ObjectiveFail</code></td><td>主目标失败（超时 / 外部 <code>failDungeon</code>）。</td><td><span class="tag ok">主线程</span></td><td><code>ObjectiveContext.type = FAIL</code>。</td></tr>
+    </table>
+    <p><code>ObjectiveContext</code> 字段：<code>dungeon: DungeonContext</code>、<code>initiator: Player</code>、<code>type: ObjectiveContext.Type</code>（<code>COMPLETE</code> / <code>FAIL</code>）、<code>reason: String</code>。</p>
+
+    <h2 id="examples">使用示例</h2>
+
+    <h3>在就绪时清理/装饰世界</h3>
+<pre><code>hooks.onDungeonReady(ctx -&gt; {
+    World world = ctx.world;
+    for (Player p : world.getPlayers()) {
+        p.sendMessage("副本 " + ctx.dungeonName + " 已就绪！");
+    }
+});</code></pre>
+
+    <h3>拒绝特定房间模板</h3>
+<pre><code>hooks.onRoomSelect(ctx -&gt; {
+    if (ctx.dungeonName.equals("example") &amp;&amp; "boss".equals(ctx.poolType)) {
+        ctx.rejected = true;
+    }
+});</code></pre>
+
+    <h3>替换 ChestFill 战利品</h3>
+<pre><code>hooks.onChestFill(ctx -&gt; {
+    if (ctx.item == Material.DIAMOND &amp;&amp; ctx.chance &lt; 10) {
+        ctx.item = Material.EMERALD;
+        ctx.amount *= 2;
+    }
+});</code></pre>
+
+    <h3>异步钩子安全切主线程</h3>
+<pre><code>hooks.onAfterPaste(ctx -&gt; {
+    Bukkit.getScheduler().runTask(HimDungeons.getInstance(), () -&gt; {
+        ctx.world.setTime(18000);   // 主线程安全操作
+    });
+});</code></pre>
+
+    <h3>按所有者清理受管钩子</h3>
+<pre><code>hooks.onFinish(new DungeonHooks.Finish() {
+    @Override public void on(PlayerHookContext ctx) {
+        ctx.player.sendMessage("感谢游玩");
+    }
+});</code></pre>
+    <div class="callout">
+      <strong>最佳实践：</strong>保存监听器引用以便在插件 <code>onDisable</code> 时用对应 <code>offXxx</code> 注销；按 <code>ctx.dungeonName</code> 过滤只关心的地牢，避免影响其他副本。
+    </div>
+
+    <footer>
+      HimDungeons 6.3 开发者 API 文档 · <a href="https://github.com/HimxhMC/HimDungeons">源码仓库</a>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

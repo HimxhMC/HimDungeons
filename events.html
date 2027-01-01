@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bukkit 事件 · HimDungeons API</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">HimDungeons API</a>
+    <div class="brand-sub">开发者文档 · v6.3</div>
+    <nav>
+      <div class="nav-group">开始</div>
+      <a href="index.html">概览与快速开始</a>
+      <div class="nav-group">API 参考</div>
+      <a href="api.html">静态 API 门面</a>
+      <a class="active" href="events.html">Bukkit 事件（15）</a>
+      <a href="hooks.html">生命周期钩子（30）</a>
+      <a href="himdsl.html">HimDSL 与占位符</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div>Paper / Spigot 1.20+ · Java 21</div>
+      <div style="margin-top:6px"><a href="https://github.com/HimxhMC/HimDungeons">GitHub 仓库</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb"><a href="index.html">HimDungeons API</a> / Bukkit 事件</div>
+    <h1>Bukkit 事件（15）</h1>
+    <p class="lead">包名：<code>com.him.dungeons.api.event</code>。所有事件继承自 <code>HimDungeonsEvent</code>；可取消事件继承 <code>CancellableHimDungeonsEvent</code> 并实现 Bukkit <code>Cancellable</code>。</p>
+
+    <div class="callout">
+      <strong>基础类：</strong><code>HimDungeonsEvent extends org.bukkit.event.Event</code>；<code>CancellableHimDungeonsEvent</code> 提供最终的 <code>isCancelled()</code> / <code>setCancelled(boolean)</code>。每个具体事件都带有 <code>getContext()</code> 返回对应的钩子上下文对象。
+    </div>
+
+    <h2 id="table">事件一览</h2>
+    <table>
+      <tr><th>事件</th><th>触发时机</th><th>可取消</th><th>主要 getter / 操作</th></tr>
+      <tr>
+        <td><code>PlayerEnterDungeonEvent</code></td>
+        <td>玩家进入副本前。</td>
+        <td><span class="tag ok">是</span></td>
+        <td><code>getPlayer()</code>、<code>getDungeon()</code>、<code>getDungeonName()</code>、<code>getContext()</code></td>
+      </tr>
+      <tr>
+        <td><code>PlayerLeaveDungeonEvent</code></td>
+        <td>玩家离开副本前。</td>
+        <td><span class="tag ok">是</span></td>
+        <td><code>getPlayer()</code>、<code>getDungeon()</code>、<code>getDungeonName()</code>、<code>getContext()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonReadyEvent</code></td>
+        <td>副本世界与房间生成、粘贴完毕，玩家传送前。</td>
+        <td><span class="tag">否</span></td>
+        <td><code>getDungeon()</code>、<code>getDungeonName()</code>、<code>getWorld()</code>、<code>getRooms()</code>、<code>getSpawnLocation()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonFinishEvent</code></td>
+        <td>关卡通关结算完成、奖励已发放。</td>
+        <td><span class="tag">否</span></td>
+        <td><code>getPlayer()</code>、<code>getDungeon()</code>、<code>getDungeonName()</code>、<code>getContext()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonBossSpawnEvent</code></td>
+        <td>Boss 生成前，可用于替换 Boss 实体。</td>
+        <td><span class="tag ok">是</span> <span class="tag info">setBoss</span></td>
+        <td><code>getDungeon()</code>、<code>getBossRoom()</code>、<code>getSpawnLocation()</code>、<code>getBoss()</code>、<code>setBoss(LivingEntity)</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonBossDefeatEvent</code></td>
+        <td>Boss 被击败时。</td>
+        <td><span class="tag ok">是</span></td>
+        <td><code>getDungeon()</code>、<code>getBossRoom()</code>、<code>getSpawnLocation()</code>、<code>getBoss()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonBlockInteractEvent</code></td>
+        <td>玩家与副本内方块交互（左/右键）。</td>
+        <td><span class="tag ok">是</span></td>
+        <td><code>getPlayer()</code>、<code>getBlock()</code>、<code>getAction()</code>、<code>getDungeon()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonBlockPlaceEvent</code></td>
+        <td>玩家在副本内放置方块。</td>
+        <td><span class="tag ok">是</span></td>
+        <td><code>getPlayer()</code>、<code>getBlock()</code>、<code>getItem()</code>、<code>getDungeon()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonBlockBreakEvent</code></td>
+        <td>玩家在副本内破坏方块。</td>
+        <td><span class="tag ok">是</span></td>
+        <td><code>getPlayer()</code>、<code>getBlock()</code>、<code>getDungeon()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonEntityDeathEvent</code></td>
+        <td>副本内实体死亡。</td>
+        <td><span class="tag warn">掉落控制</span></td>
+        <td><code>getEntity()</code>、<code>getKiller()</code>、<code>getDungeon()</code>、<code>isDropItems()/setDropItems(boolean)</code>、<code>isDropExp()/setDropExp(boolean)</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonRegionEnterEvent</code></td>
+        <td>玩家进入某个房间区域。</td>
+        <td><span class="tag">否</span></td>
+        <td><code>getPlayer()</code>、<code>getRoom()</code>、<code>getFromRoom()</code>、<code>getDungeon()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonRegionLeaveEvent</code></td>
+        <td>玩家离开某个房间区域。</td>
+        <td><span class="tag">否</span></td>
+        <td><code>getPlayer()</code>、<code>getRoom()</code>、<code>getToRoom()</code>、<code>getDungeon()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonObjectiveCompleteEvent</code></td>
+        <td>主目标完成（击败 Boss 或外部调用 <code>markObjectiveComplete</code>）。</td>
+        <td><span class="tag">否</span></td>
+        <td><code>getInitiator()</code>、<code>getReason()</code>、<code>getDungeon()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonObjectiveFailEvent</code></td>
+        <td>主目标失败（超时或外部调用 <code>failDungeon</code>）。</td>
+        <td><span class="tag">否</span></td>
+        <td><code>getInitiator()</code>、<code>getReason()</code>、<code>getDungeon()</code></td>
+      </tr>
+      <tr>
+        <td><code>DungeonObjectiveConditionEvent</code></td>
+        <td>目标系统的某个条件推进时。</td>
+        <td><span class="tag">否</span></td>
+        <td><code>getDungeon()</code>、<code>getPlayer()</code>、<code>getIndex()</code>、<code>getType()</code></td>
+      </tr>
+    </table>
+
+    <h2 id="notes">补充说明</h2>
+    <ul>
+      <li><code>DungeonEntityDeathEvent</code> 不实现 <code>Cancellable</code>；如需阻止掉落或经验，使用 <code>setDropItems(false)</code> / <code>setDropExp(false)</code>。如果需要在实体死亡阶段完全取消，请使用钩子 <code>EntityDeath</code> 的 <code>cancelled</code>。</li>
+      <li><code>DungeonBossSpawnEvent</code> 中可通过 <code>getContext().boss = entity</code> 或 <code>setBoss(entity)</code> 替换生成的 Boss；取消事件则跳过生成。</li>
+      <li><code>DungeonObjectiveCompleteEvent</code> 与 <code>DungeonObjectiveFailEvent</code> 的 <code>getReason()</code>：完成时为 objective ID（手动调用通常为 <code>"manual"</code>），失败时为失败原因文本。</li>
+      <li><code>DungeonObjectiveConditionEvent</code> 的 <code>getType()</code> 为条件类型名，如 <code>BREAK</code>、<code>PLACE</code>、<code>INTERACT</code>、<code>INVENTORY</code>、<code>ENTITY</code>、<code>BLOCK_STATE</code>、<code>RETURN_SPAWN</code>、<code>BOSS</code>；<code>getIndex()</code> 为条件在列表中的序号（从 0 开始）。</li>
+      <li>Bukkit 事件与对应钩子的执行顺序/线程由内部流程决定；需要更细粒度的流程控制时优先使用 <a href="hooks.html">生命周期钩子</a>。</li>
+    </ul>
+
+    <h2 id="example">使用示例</h2>
+
+    <h3>拦截玩家进入</h3>
+<pre><code>@EventHandler
+public void onEnter(PlayerEnterDungeonEvent e) {
+    if (e.getPlayer().hasPermission("vip.skip")) return;
+    if (e.getDungeonName().equals("example_dungeon")) {
+        e.setCancelled(true);   // 拒绝进入
+        e.getPlayer().sendMessage("你无法进入该副本");
+    }
+}</code></pre>
+
+    <h3>自定义 Boss 生成与结算</h3>
+<pre><code>@EventHandler
+public void onBossSpawn(DungeonBossSpawnEvent e) {
+    // 取消生成：e.setCancelled(true);
+    // 替换 Boss：e.setBoss(customEntity);
+}
+
+@EventHandler
+public void onEntityDeath(DungeonEntityDeathEvent e) {
+    if (e.getEntity() instanceof Zombie) {
+        e.setDropExp(false);
+    }
+}</code></pre>
+
+    <h3>监听目标条件推进</h3>
+<pre><code>@EventHandler
+public void onCondition(DungeonObjectiveConditionEvent e) {
+    Player p = e.getPlayer();
+    if ("BLOCK_STATE".equals(e.getType())) {
+        p.sendActionBar(net.kyori.adventure.text.Component.text("机关已触发"));
+    }
+}</code></pre>
+
+    <h3>副本通关后奖励</h3>
+<pre><code>@EventHandler
+public void onFinish(DungeonFinishEvent e) {
+    e.getPlayer().sendMessage("通关 " + e.getDungeonName() + "！");
+}</code></pre>
+
+    <footer>
+      HimDungeons 6.3 开发者 API 文档 · <a href="https://github.com/HimxhMC/HimDungeons">源码仓库</a>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

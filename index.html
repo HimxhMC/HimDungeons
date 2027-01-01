@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HimDungeons 开发者 API 文档</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">HimDungeons API</a>
+    <div class="brand-sub">开发者文档 · v6.3</div>
+    <nav>
+      <div class="nav-group">开始</div>
+      <a class="active" href="index.html">概览与快速开始</a>
+      <div class="nav-group">API 参考</div>
+      <a href="api.html">静态 API 门面</a>
+      <a href="events.html">Bukkit 事件（15）</a>
+      <a href="hooks.html">生命周期钩子（30）</a>
+      <a href="himdsl.html">HimDSL 与占位符</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div>Paper / Spigot 1.20+ · Java 21</div>
+      <div style="margin-top:6px"><a href="https://github.com/HimxhMC/HimDungeons">GitHub 仓库</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb">HimDungeons / 开发者 API</div>
+    <h1>HimDungeons 开发者 API</h1>
+    <p class="lead">通过 Bukkit 事件、生命周期钩子、静态门面与 HimDSL，扩展程序化地牢生成器的玩法与流程。</p>
+
+    <div class="grid">
+      <div class="card">
+        <h4>DungeonAPI</h4>
+        <p>查询当前地牢/房间，推进目标、标记方块、统计伤害与击杀。</p>
+        <p style="margin-top:8px"><a href="api.html#dungeonapi">查看 →</a></p>
+      </div>
+      <div class="card">
+        <h4>BossAPI</h4>
+        <p>从插件或脚本读取当前 Boss 的位置、朝向、世界与血量。</p>
+        <p style="margin-top:8px"><a href="api.html#bossapi">查看 →</a></p>
+      </div>
+      <div class="card">
+        <h4>ObjectiveAPI</h4>
+        <p>向目标系统上报背包物品与方块状态变化。</p>
+        <p style="margin-top:8px"><a href="api.html#objectiveapi">查看 →</a></p>
+      </div>
+      <div class="card">
+        <h4>ItemProviderAPI</h4>
+        <p>注册自定义物品/方块适配器，保存与还原第三方插件方块数据。</p>
+        <p style="margin-top:8px"><a href="api.html#itemproviderapi">查看 →</a></p>
+      </div>
+    </div>
+
+    <h2 id="requirements">环境要求</h2>
+    <table>
+      <tr><th>项目</th><th>要求</th></tr>
+      <tr><td>服务端</td><td>Paper / Spigot 1.20+（推荐 Paper 1.21.x）</td></tr>
+      <tr><td>Java</td><td>Java 21</td></tr>
+      <tr><td>插件版本</td><td>HimDungeons 6.3</td></tr>
+      <tr><td>可选软依赖</td><td>PlaceholderAPI、Vault、Parties、Slimefun、MythicMobs、HimDSL</td></tr>
+    </table>
+
+    <h2 id="depend">添加依赖</h2>
+    <p>HimDungeons 未发布 Maven 仓库，推荐将插件 JAR 作为 <code>provided</code> 系统依赖引入，或在本机安装到本地仓库：</p>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;com.him&lt;/groupId&gt;
+    &lt;artifactId&gt;HimDungeons&lt;/artifactId&gt;
+    &lt;version&gt;6.3&lt;/version&gt;
+    &lt;scope&gt;provided&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre>
+    <p>在 <code>plugin.yml</code> 中按需声明软依赖：</p>
+<pre><code>depend: []            # API 调用不强制依赖 HimDungeons
+softdepend: [HimDungeons, PlaceholderAPI, Vault]</code></pre>
+    <div class="callout">
+      <strong>提示：</strong>所有 API 类位于 <code>com.him.dungeons.api</code> 及其子包，入口为 <code>HimDungeons.getInstance()</code>。
+    </div>
+
+    <h2 id="lifecycle">实例生命周期</h2>
+    <p>一次地牢实例从创建世界到销毁依次经历以下阶段，可通过 <a href="hooks.html">生命周期钩子</a> 在任意节点介入：</p>
+<pre><code>创建世界 → 异步生成房间 → 粘贴方块 → 实例就绪（DungeonReady）
+        → 玩家进入 → 战斗 / 目标 / Boss → 通关结算 → 销毁世界</code></pre>
+    <table>
+      <tr><th>阶段</th><th>相关事件 / 钩子</th></tr>
+      <tr><td>生成与粘贴</td><td><code>DungeonReadyEvent</code>；L1 钩子 <code>BeforeCreateWorld</code>、<code>BeforeGenerate</code>、<code>BeforePaste</code>、<code>AfterPaste</code> 等</td></tr>
+      <tr><td>玩家进出</td><td><code>PlayerEnterDungeonEvent</code>、<code>PlayerLeaveDungeonEvent</code>、<code>DungeonRegionEnterEvent</code>、<code>DungeonRegionLeaveEvent</code></td></tr>
+      <tr><td>交互与战斗</td><td><code>DungeonBlockInteractEvent</code>、<code>DungeonBlockPlaceEvent</code>、<code>DungeonBlockBreakEvent</code>、<code>DungeonEntityDeathEvent</code></td></tr>
+      <tr><td>Boss</td><td><code>DungeonBossSpawnEvent</code>、<code>DungeonBossDefeatEvent</code>；L4 钩子</td></tr>
+      <tr><td>目标</td><td><code>DungeonObjectiveConditionEvent</code>、<code>DungeonObjectiveCompleteEvent</code>、<code>DungeonObjectiveFailEvent</code></td></tr>
+      <tr><td>结算</td><td><code>DungeonFinishEvent</code>；L3 钩子 <code>Finish</code></td></tr>
+    </table>
+
+    <h2 id="threading">线程模型</h2>
+    <div class="callout warn">
+      <strong>异步钩子：</strong>L1 的 <code>BeforeGenerate</code>、<code>AfterGenerate</code>、<code>BeforePaste</code>、<code>AfterPaste</code> 与 L2 的 <code>RoomSelect</code>、<code>RoomPlaced</code> 在异步线程触发。请勿在这些回调中直接操作 Bukkit 世界、方块、实体或玩家背包，需通过调度器切回主线程。
+    </div>
+    <ul>
+      <li>Bukkit 事件（<code>Dungeon*Event</code>）默认在主线程触发。</li>
+      <li>生命周期钩子按注册顺序执行，单个钩子抛出的异常会被隔离并记录日志，不会中断主流程。</li>
+      <li><code>DungeonContext.attrs</code> 是线程安全的实例级共享状态（<code>ConcurrentHashMap</code>），生命周期与实例一致，推荐用于钩子间传递数据。</li>
+      <li>静态 API 对空参数与“玩家不在副本”安全返回 <code>null</code> / <code>false</code> / <code>0</code>。</li>
+    </ul>
+
+    <h2 id="next">下一步</h2>
+    <ul>
+      <li><a href="api.html">静态 API 门面</a>：<code>DungeonAPI</code>、<code>BossAPI</code>、<code>ObjectiveAPI</code>、<code>ItemProviderAPI</code> 的完整方法签名。</li>
+      <li><a href="events.html">Bukkit 事件</a>：15 个事件的触发时机、是否可取消与可用 getter。</li>
+      <li><a href="hooks.html">生命周期钩子</a>：30 个钩子的分级、上下文对象与执行线程。</li>
+      <li><a href="himdsl.html">HimDSL 与占位符</a>：内置脚本运行时接入方式与 PlaceholderAPI 变量。</li>
+    </ul>
+
+    <footer>
+      HimDungeons 6.3 开发者 API 文档 · <a href="https://github.com/HimxhMC/HimDungeons">源码仓库</a> · 如需更新请提交 Issue 或 PR。
+    </footer>
+  </main>
+</div>
+</body>
+</html>
