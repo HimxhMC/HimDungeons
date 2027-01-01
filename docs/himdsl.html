@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HimDSL 与占位符 · HimDungeons API</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">HimDungeons API</a>
+    <div class="brand-sub">开发者文档 · v6.3</div>
+    <nav>
+      <div class="nav-group">开始</div>
+      <a href="index.html">概览与快速开始</a>
+      <div class="nav-group">API 参考</div>
+      <a href="api.html">静态 API 门面</a>
+      <a href="events.html">Bukkit 事件（15）</a>
+      <a href="hooks.html">生命周期钩子（30）</a>
+      <a class="active" href="himdsl.html">HimDSL 与占位符</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div>Paper / Spigot 1.20+ · Java 21</div>
+      <div style="margin-top:6px"><a href="https://github.com/HimxhMC/HimDungeons">GitHub 仓库</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb"><a href="index.html">HimDungeons API</a> / HimDSL 与占位符</div>
+    <h1>HimDSL 与占位符</h1>
+    <p class="lead">HimDungeons 内置 HimDSL 脚本运行时，并在原生 HimDSL 插件存在时自动休眠；同时提供游戏内占位符与 PlaceholderAPI 扩展。</p>
+
+    <h2 id="backend">双后端与脚本位置</h2>
+    <table>
+      <tr><th>场景</th><th>后端</th><th>脚本目录</th></tr>
+      <tr><td>已安装并启用原生 HimDSL 插件</td><td><code>native</code>（优先）</td><td>原生插件的 <code>dataFolder</code>，默认 <code>plugins/HimDSL/</code></td></tr>
+      <tr><td>未安装原生 HimDSL</td><td><code>embedded</code>（内置）</td><td><code>plugins/HimDungeons/himdsl/</code></td></tr>
+      <tr><td>两者皆不可用</td><td><code>none</code></td><td>—</td></tr>
+    </table>
+    <div class="callout">
+      <strong>自动休眠：</strong>原生 HimDSL 存在且启用时，内置运行时不初始化，所有读写走原生 API（命令、数据目录与事件监听完全隔离），避免两套运行时同时执行脚本。
+    </div>
+    <p>脚本语法、结构体、泛型、内置函数等完整语言参考见 <a href="https://github.com/HimxhMC/HimDSL/wiki">HimDSL Wiki</a>；本地 <code>examples/</code> 目录提供 <code>native/</code> 与 <code>struct/</code> 示例脚本。</p>
+
+    <h3>自动执行</h3>
+    <ul>
+      <li>地牢启动时自动执行 <code>&lt;dungeon&gt;/code/**/*.himdsl</code>（以及 <code>.dsl</code>）。</li>
+      <li>服务器启动 40 tick 后执行 <code>himdsl/onServerLoad.himdsl</code>（存在才执行，删除即关闭）。</li>
+      <li>手动执行：<code>/dg script run &lt;路径&gt;</code>；其他子命令：<code>list</code>、<code>level</code>、<code>reload</code>、<code>debug</code>、<code>code</code>，权限 <code>himdungeons.admin</code>。</li>
+    </ul>
+
+    <h2 id="bridge">脚本 API 桥接</h2>
+    <p>包名：<code>com.him.dungeons.himdsl.HimDslBridge</code>（双后端统一入口）与 <code>com.him.dungeons.himdsl.HimDslEmbedded</code>（内置运行时）。</p>
+
+    <h3>HimDslBridge 静态方法</h3>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>boolean isNativeInstalled()</code></td><td>原生 HimDSL 插件是否已安装并启用。</td></tr>
+      <tr><td><code>boolean isEmbeddedActive()</code></td><td>内置运行时是否正在生效（原生缺席且已初始化）。</td></tr>
+      <tr><td><code>boolean isAvailable()</code></td><td>任一后端是否可用。</td></tr>
+      <tr><td><code>String backendName()</code></td><td>当前后端：<code>"native"</code> / <code>"embedded"</code> / <code>"none"</code>。</td></tr>
+      <tr><td><code>File scriptRoot()</code></td><td>当前生效的脚本根目录（原生优先）。</td></tr>
+      <tr><td><code>Result saveScript(String relativePath, String content)</code></td><td>按相对脚本根目录的路径保存脚本。</td></tr>
+      <tr><td><code>Result saveScript(File target, String content)</code></td><td>保存到指定文件；位于原生脚本目录内时走原生 API，否则直接写盘。</td></tr>
+      <tr><td><code>Result compile(File file)</code></td><td>编译检查，返回 <code>Result.success</code> 与 <code>message</code>（失败原因）。</td></tr>
+      <tr><td><code>void initEmbeddedIfNeeded(HimDungeons plugin)</code></td><td>供主类在 <code>onEnable</code> 中调用；原生存在时保持休眠。</td></tr>
+      <tr><td><code>void shutdownEmbedded()</code></td><td>供主类在 <code>onDisable</code> 中调用。</td></tr>
+    </table>
+
+    <h3>HimDslEmbedded 静态方法</h3>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>boolean isInitialized()</code></td><td>内置运行时是否已初始化。</td></tr>
+      <tr><td><code>File workingDirectory()</code></td><td>内置脚本根目录。</td></tr>
+      <tr><td><code>HimDSLInterpreter interpreter()</code></td><td>内置解释器实例。</td></tr>
+      <tr><td><code>CompileResult compile(File file)</code></td><td>编译检查。</td></tr>
+      <tr><td><code>ExecutionResult run(File file, String... args)</code></td><td>同步执行脚本并传入参数。</td></tr>
+      <tr><td><code>void runAsync(File file)</code></td><td>异步执行脚本。</td></tr>
+      <tr><td><code>File resolve(String relativePath)</code></td><td>相对内置脚本根目录解析文件。</td></tr>
+      <tr><td><code>boolean saveScript(String relativePath, String content)</code></td><td>保存脚本内容。</td></tr>
+    </table>
+
+    <h3>HimDSLAPI 扩展接口</h3>
+    <p>包名：<code>com.him.dungeons.himdsl.api.HimDSLAPI</code>。原生后端通过 Bukkit <code>ServicesManager</code> 以 <code>com.himdsl.api.HimDSLAPI</code> 暴露同样的能力。</p>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>CompileResult compile(File file)</code></td><td>编译脚本。</td></tr>
+      <tr><td><code>ExecutionResult run(File file)</code></td><td>同步执行脚本。</td></tr>
+      <tr><td><code>boolean saveScript(String relativePath, String content)</code></td><td>保存脚本。</td></tr>
+      <tr><td><code>void registerPlaceholder(String name, PlaceholderHandler handler)</code></td><td>注册自定义占位符，供脚本内 <code>$name(...)$</code> 调用。</td></tr>
+    </table>
+    <p><code>PlaceholderHandler</code> 是函数式接口：<code>Object resolve(List&lt;Object&gt; args)</code>，<code>args</code> 为脚本中已求值的参数列表，返回值可为任意类型。</p>
+<pre><code>api.registerPlaceholder("myplugin", args -&gt; {
+    String key = args.isEmpty() ? "" : args.get(0).toString();
+    return "value:" + key;
+});
+// 脚本中：$myplugin("abc")$</code></pre>
+
+    <h2 id="script-placeholders">脚本占位符</h2>
+    <p>脚本内以 <code>$类型(参数...)$</code> 形式读取运行时信息；类型名不区分大小写，并支持短别名。</p>
+
+    <h3>$player(var, prop[, extra])$ / $p(...)$</h3>
+    <table>
+      <tr><th>prop</th><th>说明 / 返回值</th></tr>
+      <tr><td><code>x</code> / <code>y</code> / <code>z</code></td><td>玩家坐标（<code>double</code>）。</td></tr>
+      <tr><td><code>yaw</code> / <code>pitch</code></td><td>朝向角度。</td></tr>
+      <tr><td><code>hp</code></td><td>当前血量。</td></tr>
+      <tr><td><code>hungry</code></td><td>饱食度。</td></tr>
+      <tr><td><code>name</code> / <code>uuid</code></td><td>玩家名 / 字符串 UUID。</td></tr>
+      <tr><td><code>world</code></td><td>所在世界名。</td></tr>
+      <tr><td><code>gamemode</code></td><td>游戏模式小写名，如 <code>survival</code>。</td></tr>
+      <tr><td><code>explevel</code> / <code>slot</code>(<code>, slot</code>)</td><td>经验等级 / 指定槽位物品 ID。</td></tr>
+      <tr><td><code>mainhand</code> / <code>offhand</code></td><td>主手 / 副手物品材质名（空为 <code>air</code>）。</td></tr>
+      <tr><td><code>issneaking</code> / <code>issprinting</code></td><td>潜行 / 疾跑状态。</td></tr>
+      <tr><td><code>atroom</code>(<code>, roomPath</code>)</td><td>玩家是否位于指定房间（调用 HimDungeons <code>isPlayerAtRoom</code>）。</td></tr>
+      <tr><td><code>bossdistance</code></td><td>与 Boss 的距离（当前实现返回占位值）。</td></tr>
+      <tr><td><code>opengui</code> / <code>handlejoin</code> / <code>handleleave</code></td><td>内置事件监听状态。</td></tr>
+      <tr><td><code>breaktype</code> / <code>breakpos</code> / <code>buildtype</code> / <code>buildpos</code> / <code>runcommand</code></td><td>最近一次方块破坏、放置、命令事件信息。</td></tr>
+    </table>
+    <p>若变量指向 <code>EntityRef</code> 且含有对应字段，则优先实时读取该字段；否则按变量名查找最近记录的同名玩家。</p>
+
+    <h3>$world(prop, ...)$ / $w(...)$</h3>
+    <table>
+      <tr><th>用法</th><th>说明</th></tr>
+      <tr><td><code>$world(name)$</code> / <code>$world(name, "worldName")$</code></td><td>世界名。</td></tr>
+      <tr><td><code>$world(id)$</code></td><td>当前世界名（软依赖 HimDungeons）。</td></tr>
+      <tr><td><code>$world(block, x, y, z)$</code></td><td>坐标处方块材质的小写名；可前置世界名。</td></tr>
+      <tr><td><code>$world(iscontainer, x, y, z)$</code></td><td>坐标处方块是否为容器。</td></tr>
+      <tr><td><code>$world(contain, x, y, z, slot)$</code></td><td>容器槽位物品 ID；非容器返回 <code>not_container</code>。</td></tr>
+      <tr><td><code>$world(hasplayer, "worldName")$</code></td><td>指定世界是否有玩家。</td></tr>
+    </table>
+
+    <h3>$server(prop)$ / $s(...)$</h3>
+    <p>属性：<code>tps</code>、<code>mspt</code>、<code>ping</code>（可选玩家名参数）、<code>serverloadevent</code>、<code>servercloseevent</code>、<code>onpluginenable</code>、<code>onplugindisable</code>、<code>ondungeonfail</code>、<code>ondungeonwin</code>。</p>
+
+    <h3>$boss(prop[, player])$ / $b(...)$</h3>
+    <table>
+      <tr><th>prop</th><th>对应 BossAPI</th><th>说明</th></tr>
+      <tr><td><code>x</code> / <code>y</code> / <code>z</code></td><td><code>getBossX/Y/Z(Player)</code></td><td>Boss 坐标。</td></tr>
+      <tr><td><code>yaw</code> / <code>pitch</code></td><td><code>getBossYaw/Pitch(Player)</code></td><td>Boss 朝向。</td></tr>
+      <tr><td><code>world</code></td><td><code>getBossWorld(Player)</code></td><td>Boss 所在世界名。</td></tr>
+      <tr><td><code>health</code> / <code>maxhealth</code></td><td><code>getBossHealth/MaxHealth(Player)</code></td><td>Boss 当前/最大血量。</td></tr>
+    </table>
+    <p>第二个参数传玩家对象时定位该玩家所在副本的 Boss；不传则回退到无参方法（全局首个存活 Boss）。未安装/未启用 HimDungeons 时返回 <code>null</code>。</p>
+
+    <h3>$haveVar(name)$</h3>
+    <p>当前作用域是否存在指定变量，返回布尔值。</p>
+
+    <h2 id="automation">安全与自动化</h2>
+    <ul>
+      <li>内置运行时强制执行安全限制：禁用 <code>Runtime</code>、<code>ProcessBuilder</code>、<code>System</code>、<code>Thread</code>、<code>ClassLoader</code>、反射、<code>java.net.*</code>、<code>javax.*</code>、<code>sun.*</code>，不受 <code>trusted</code> 或配置影响。</li>
+      <li>可在脚本文件中通过 <code>/dg script level &lt;file&gt; &lt;level&gt;</code> 设置安全级别（存储于 <code>ScriptLevelStore</code>）。</li>
+      <li>地牢启动自动执行 <code>&lt;dungeon&gt;/code/**/*.himdsl</code>；服务器启动自动执行 <code>onServerLoad.himdsl</code>。</li>
+      <li>原生 HimDSL 与内置运行时类隔离（内置位于 <code>com.him.dungeons.himdsl</code>，ANTLR 重定位到 <code>com.him.dungeons.libs.antlr</code>），互不冲突。</li>
+    </ul>
+
+    <h2 id="papi">PlaceholderAPI 扩展</h2>
+    <p>标识：<code>himdungeons</code>，作者 Him；高频变量直接读取 <code>InstanceSnapshotService</code> 内存快照，不卡主线程。未匹配的占位符返回 <code>null</code> 交给 PAPI 处理默认值。</p>
+    <table>
+      <tr><th>占位符</th><th>说明</th><th>无数据时</th></tr>
+      <tr><td><code>%himdungeons_in_dungeon%</code></td><td>是否在地牢中：<code>true</code> / <code>false</code></td><td><code>false</code></td></tr>
+      <tr><td><code>%himdungeons_dungeon_name%</code></td><td>当前地牢配置名</td><td>空字符串</td></tr>
+      <tr><td><code>%himdungeons_remaining_seconds%</code></td><td>剩余秒数</td><td><code>-1</code></td></tr>
+      <tr><td><code>%himdungeons_room_progress%</code></td><td>房间进度 <code>done/total</code></td><td><code>0/0</code></td></tr>
+      <tr><td><code>%himdungeons_team_size%</code></td><td>队伍人数</td><td><code>0</code></td></tr>
+      <tr><td><code>%himdungeons_boss_hp_percent%</code></td><td>Boss 血量百分比（整数）</td><td><code>-1</code></td></tr>
+      <tr><td><code>%himdungeons_wins_&lt;dungeon&gt;%</code></td><td>该地牢累计通关次数</td><td><code>0</code></td></tr>
+      <tr><td><code>%himdungeons_runs_&lt;dungeon&gt;%</code></td><td>该地牢累计场次</td><td><code>0</code></td></tr>
+      <tr><td><code>%himdungeons_fastest_&lt;dungeon&gt;%</code></td><td>最快通关时间，如 <code>1m 23s</code></td><td><code>-</code></td></tr>
+      <tr><td><code>%himdungeons_rank_fastest_&lt;dungeon&gt;%</code></td><td>最快纪录排名</td><td><code>-</code></td></tr>
+      <tr><td><code>%himdungeons_rank_wins_&lt;dungeon&gt;%</code></td><td>胜场排名</td><td><code>-</code></td></tr>
+    </table>
+    <p>统计类变量查询 ALL 周期、全部队伍规模；在线玩家离线后其历史统计仍可读取。</p>
+
+    <h2 id="grammar">脚本语法示例</h2>
+<pre><code>struct Base {
+    int a;
+    { a = 1; }                       // 初始化块
+    Base() { a = 2; }
+    Base(int v) { this(); a = v; }   // this() 委托
+    ~Base() { }                      // 析构
+    int calc() { return a; }
+};
+
+struct Leaf extends Base {
+    int c;
+    Leaf(int v) { super(v); c = 3; }
+    int calc() { return super.calc() + c; }
+};
+
+int main() {
+    Leaf l = new Leaf(10);
+    print("calc=" + l.calc());       // 15
+    return 0;
+}</code></pre>
+    <p>内置函数包括：<code>print</code>、<code>say</code>、<code>runScript</code>（同步）、<code>runAsync</code>（后台单线程）、<code>runcmd</code>、<code>sleep</code>、数学与字符串函数、<code>vector</code>、<code>set</code>、<code>map</code>、文件读写等。</p>
+
+    <footer>
+      HimDungeons 6.3 开发者 API 文档 · <a href="https://github.com/HimxhMC/HimDungeons">源码仓库</a>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

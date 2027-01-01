@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>静态 API 门面 · HimDungeons API</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">HimDungeons API</a>
+    <div class="brand-sub">开发者文档 · v6.3</div>
+    <nav>
+      <div class="nav-group">开始</div>
+      <a href="index.html">概览与快速开始</a>
+      <div class="nav-group">API 参考</div>
+      <a class="active" href="api.html">静态 API 门面</a>
+      <a href="events.html">Bukkit 事件（15）</a>
+      <a href="hooks.html">生命周期钩子（30）</a>
+      <a href="himdsl.html">HimDSL 与占位符</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div>Paper / Spigot 1.20+ · Java 21</div>
+      <div style="margin-top:6px"><a href="https://github.com/HimxhMC/HimDungeons">GitHub 仓库</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb"><a href="index.html">HimDungeons API</a> / 静态 API 门面</div>
+    <h1>静态 API 门面</h1>
+    <p class="lead">四个无状态静态门面类，所有方法对 <code>null</code> 与“不在副本中”的玩家安全降级（返回 <code>null</code> / <code>false</code> / <code>0</code>）。</p>
+
+    <h2 id="dungeonapi">DungeonAPI</h2>
+    <p>包名：<code>com.him.dungeons.api.DungeonAPI</code>。用于查询当前副本与房间，推进目标、标记方块、统计战斗数据。</p>
+
+    <h3>查询</h3>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>boolean inDungeon(Player p)</code></td><td>玩家是否处于地牢副本中。</td></tr>
+      <tr><td><code>DungeonInstance instance(Player p)</code></td><td>返回玩家当前所属的地牢实例；不在副本返回 <code>null</code>。</td></tr>
+      <tr><td><code>DungeonContext context(Player p)</code></td><td>返回当前实例的 <code>DungeonContext</code>（钩子间共享上下文）。</td></tr>
+      <tr><td><code>RoomInstance currentRoom(Player p)</code></td><td>玩家当前所在房间；不在任何房间返回 <code>null</code>。</td></tr>
+      <tr><td><code>boolean atRoom(Player p, RoomInstance room)</code></td><td>玩家是否位于指定房间实例的 AABB 内。</td></tr>
+      <tr><td><code>boolean atRoom(Player p, String roomBaseName)</code></td><td>玩家是否位于指定 <code>baseName</code> 的房间内（支持同名房间）。</td></tr>
+      <tr><td><code>boolean atRoomType(Player p, String roomType)</code></td><td>当前房间是否为指定用途类型，如 <code>start</code>、<code>boss</code>、<code>fallback</code>、<code>normal</code>。</td></tr>
+    </table>
+
+    <h3>目标推进</h3>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>void markObjectiveComplete(Player p)</code></td><td>将当前主目标标记为完成并触发相关钩子/事件；Boss 尚未击败时不会直接结算。</td></tr>
+      <tr><td><code>boolean completeSubObjective(Player p, String id)</code></td><td>记录一个子目标完成，返回是否首次完成；<code>id</code> 由调用方自定义。</td></tr>
+      <tr><td><code>boolean isSubObjectiveComplete(Player p, String id)</code></td><td>子目标是否已完成。</td></tr>
+      <tr><td><code>int completedSubObjectiveCount(Player p)</code></td><td>已完成的子目标数量。</td></tr>
+      <tr><td><code>void failDungeon(Player p, String reason)</code></td><td>让当前地牢失败并触发失败钩子/事件，随后强制结算。</td></tr>
+    </table>
+
+    <h3>方块统计</h3>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>int countBlocks(Player p, Material mat)</code></td><td>统计玩家当前房间内指定材质的方块数量。</td></tr>
+      <tr><td><code>int countBlocksInRoom(Player p, RoomInstance room, Material mat)</code></td><td>统计指定房间内指定材质的方块数量。</td></tr>
+      <tr><td><code>int countBlocksInDungeon(Player p, Material mat)</code></td><td>统计整个副本（所有房间，去重重叠区域）内指定材质的方块数量。</td></tr>
+    </table>
+    <div class="callout warn">
+      <strong>性能提示：</strong><code>countBlocks*</code> 会同步遍历房间/副本 AABB 内的方块，热点路径请自行缓存结果，不要在每 tick 任务中调用。
+    </div>
+
+    <h3>方块标记（“点灯/踩石板”类玩法）</h3>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>void markBlock(Player p, Location loc, String tag)</code></td><td>将方块坐标按 <code>tag</code> 分组记录，自动去重。</td></tr>
+      <tr><td><code>boolean isBlockMarked(Player p, Location loc, String tag)</code></td><td>指定方块是否已在某 <code>tag</code> 下被标记。</td></tr>
+      <tr><td><code>int countMarkedBlocks(Player p, String tag)</code></td><td>某 <code>tag</code> 下已标记方块数。</td></tr>
+      <tr><td><code>Set&lt;Pos3&gt; getMarkedBlocks(Player p, String tag)</code></td><td>某 <code>tag</code> 下的所有已标记坐标（不可变视图）。</td></tr>
+    </table>
+    <p>标记数据保存在 <code>DungeonContext.blockMarks</code>，生命周期与实例一致，线程安全。</p>
+
+    <h3>战斗统计上报</h3>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>void addDamageDealt(Player p, long amount)</code></td><td>外部上报玩家造成的伤害量，计入本局统计。</td></tr>
+      <tr><td><code>void addDamageTaken(Player p, long amount)</code></td><td>外部上报玩家承受的伤害量，计入本局统计。</td></tr>
+      <tr><td><code>void addMobsKilled(Player p, int n)</code></td><td>外部上报玩家击杀怪物数量，计入本局统计。</td></tr>
+    </table>
+
+<pre><code>import com.him.dungeons.api.DungeonAPI;
+import org.bukkit.Material;
+
+if (DungeonAPI.inDungeon(player)) {
+    DungeonAPI.markObjectiveComplete(player);          // 完成主目标
+    DungeonAPI.completeSubObjective(player, "lever");  // 完成子目标
+    int diamonds = DungeonAPI.countBlocks(player, Material.DIAMOND_BLOCK);
+    DungeonAPI.markBlock(player, location, "plate");   // 标记方块
+    DungeonAPI.addMobsKilled(player, 10);              // 上报击杀
+    DungeonAPI.failDungeon(player, "time out");        // 判定失败
+}</code></pre>
+
+    <h2 id="bossapi">BossAPI</h2>
+    <p>包名：<code>com.him.dungeons.api.BossAPI</code>。供插件或 HimDSL 的 <code>$boss(...)$</code> 占位符查询 Boss 信息；所有方法在无存活 Boss 时返回 <code>0.0</code> 或空字符串。</p>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>double getBossX(Player p)</code></td><td>Boss 的 X 坐标。</td></tr>
+      <tr><td><code>double getBossY(Player p)</code></td><td>Boss 的 Y 坐标。</td></tr>
+      <tr><td><code>double getBossZ(Player p)</code></td><td>Boss 的 Z 坐标。</td></tr>
+      <tr><td><code>double getBossYaw(Player p)</code></td><td>Boss 的偏航角。</td></tr>
+      <tr><td><code>double getBossPitch(Player p)</code></td><td>Boss 的俯仰角。</td></tr>
+      <tr><td><code>String getBossWorld(Player p)</code></td><td>Boss 所在世界名。</td></tr>
+      <tr><td><code>double getBossHealth(Player p)</code></td><td>Boss 当前血量。</td></tr>
+      <tr><td><code>double getBossMaxHealth(Player p)</code></td><td>Boss 最大血量。</td></tr>
+      <tr><td><code>boolean hasBoss()</code></td><td>当前是否存在存活的副本 Boss。</td></tr>
+    </table>
+    <p>以上方法中的 <code>getBossX/Y/Z/Yaw/Pitch/World/Health/MaxHealth</code> 均提供无参重载，用于兼容旧脚本；带 <code>Player</code> 的版本会优先定位该玩家所在副本的 Boss。</p>
+
+<pre><code>double hp = BossAPI.getBossHealth(player);
+String world = BossAPI.getBossWorld(player);
+double x = BossAPI.getBossX(player);</code></pre>
+
+    <h2 id="objectiveapi">ObjectiveAPI</h2>
+    <p>包名：<code>com.him.dungeons.api.ObjectiveAPI</code>。供外部插件或脚本向目标系统上报进度，与内置条件类型共用同一套进度与 BossBar 更新逻辑。</p>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>boolean notifyInventory(Player player, ItemStack item)</code></td><td>上报玩家获得了指定物品，用于推进 <code>INVENTORY</code> 条件。</td></tr>
+      <tr><td><code>boolean notifyBlockState(String world, BlockData from, BlockData to)</code></td><td>上报某世界发生方块状态变化（含 NBT 状态），用于推进 <code>BLOCK_STATE</code> 条件。</td></tr>
+      <tr><td><code>boolean notifyBlockState(String world, Material from, Material to)</code></td><td>材质级别的简化重载。</td></tr>
+    </table>
+    <div class="callout">
+      <strong>返回值：</strong>目标服务尚未初始化时返回 <code>false</code>；服务可用并已受理返回 <code>true</code>。
+    </div>
+
+<pre><code>ObjectiveAPI.notifyInventory(player, itemStack);
+ObjectiveAPI.notifyBlockState(world.getName(), Material.STONE, Material.REDSTONE_BLOCK);</code></pre>
+
+    <h2 id="itemproviderapi">ItemProviderAPI</h2>
+    <p>包名：<code>com.him.dungeons.api.ItemProviderAPI</code>。第三方插件可通过它注册自定义物品/方块适配器，让 HimDungeons 在保存/粘贴房间时正确读写这些方块的数据；也可用于查询和放置自定义方块。</p>
+    <table>
+      <tr><th>方法</th><th>说明</th></tr>
+      <tr><td><code>void register(ItemProvider provider)</code></td><td>注册一个物品适配器（同名会覆盖旧实例）。</td></tr>
+      <tr><td><code>List&lt;ItemProvider&gt; providers()</code></td><td>当前所有适配器，按 <code>priority()</code> 从高到低排序，只读。</td></tr>
+      <tr><td><code>ItemProvider forKey(String key)</code></td><td>按配置键查找适配器，例如 <code>"slimefun"</code>。</td></tr>
+      <tr><td><code>boolean isCustomBlock(Block block)</code></td><td>该方块是否属于任意已注册适配器的自定义方块。</td></tr>
+      <tr><td><code>boolean place(Block block, ItemStack item, String data)</code></td><td>用可用的适配器放置自定义方块（含数据），成功返回 <code>true</code>。</td></tr>
+      <tr><td><code>boolean placeData(Block block, String data)</code></td><td>根据已保存的数据字符串恢复自定义方块。</td></tr>
+      <tr><td><code>Map&lt;String, String&gt; save(Block block)</code></td><td>保存方块的自定义数据，返回 <code>{key, data}</code>；无数据返回 <code>null</code>。</td></tr>
+      <tr><td><code>boolean load(String key, Block block, String data)</code></td><td>按适配器键还原方块数据。</td></tr>
+      <tr><td><code>void sanitizeBlockEntity(Block block, Map&lt;String, Object&gt; nbt)</code></td><td>在放置原版方块实体前清理其中嵌套的自定义物品（如 Slimefun 物品）。</td></tr>
+    </table>
+
+    <h3>ItemProvider 接口</h3>
+    <p>包名：<code>com.him.dungeons.provider.item.ItemProvider</code>（继承 <code>com.him.dungeons.provider.Provider</code>）。</p>
+    <table>
+      <tr><th>方法</th><th>默认实现 / 说明</th></tr>
+      <tr><td><code>String name()</code></td><td>提供者名称，同时作为默认配置键来源。</td></tr>
+      <tr><td><code>boolean isAvailable()</code></td><td>对应插件是否已安装并可用。</td></tr>
+      <tr><td><code>default void init(Plugin plugin) / shutdown()</code></td><td>生命周期回调。</td></tr>
+      <tr><td><code>default int priority()</code></td><td>返回 <code>0</code>；数值越高越先被尝试。</td></tr>
+      <tr><td><code>boolean isCustomItem(ItemStack item)</code></td><td>物品是否由该插件提供。</td></tr>
+      <tr><td><code>String idOf(ItemStack item)</code></td><td>物品唯一标识；原版物品返回 <code>null</code>。</td></tr>
+      <tr><td><code>default boolean isCustomBlock(Block block)</code></td><td>默认用 <code>isCustomItem(new ItemStack(block.getType()))</code> 判断。</td></tr>
+      <tr><td><code>default boolean hasData(Block block)</code></td><td>默认判断 <code>readInfo(block) != null</code>。</td></tr>
+      <tr><td><code>default boolean place(Block block, ItemStack item, String json)</code></td><td>默认返回 <code>false</code>；放置带数据的自定义方块。</td></tr>
+      <tr><td><code>default String readInfo(Block block)</code></td><td>默认返回 <code>null</code>；读取方块上的扩展数据。</td></tr>
+      <tr><td><code>default String configKey()</code></td><td>默认取 <code>name().toLowerCase()</code>，用于房间 YAML 中的引用键。</td></tr>
+      <tr><td><code>default boolean supportsKey(String key)</code></td><td>默认与 <code>configKey()</code> 忽略大小写比较。</td></tr>
+      <tr><td><code>default boolean placeFromJson(Block block, String json)</code></td><td>默认返回 <code>false</code>；从数据字符串恢复方块。</td></tr>
+      <tr><td><code>default String saveBlock(Block block)</code></td><td>默认返回 <code>readInfo(block)</code>。</td></tr>
+      <tr><td><code>default boolean loadBlock(Block block, String data)</code></td><td>默认委托 <code>placeFromJson</code>。</td></tr>
+      <tr><td><code>default void sanitizeBlockEntity(Block block, Map&lt;String, Object&gt; nbt)</code></td><td>默认空实现；按需修改/移除原生 NBT 中的自定义物品。</td></tr>
+    </table>
+
+    <h4>内置适配器</h4>
+    <table>
+      <tr><th>适配器</th><th>configKey</th><th>priority</th><th>说明</th></tr>
+      <tr><td><code>SlimefunItemProvider</code></td><td><code>slimefun</code></td><td><code>0</code></td><td>读写 Slimefun 方块数据（字符串 JSON 转换，含玩家头颅的原生 BlockEntity 保留）。</td></tr>
+      <tr><td><code>ItemsAdderItemProvider</code></td><td><code>itemsadder</code></td><td><code>10</code></td><td>ItemsAdder 原生实现；未安装 Mimic 时启用。</td></tr>
+      <tr><td><code>MimicItemProvider</code></td><td><code>mimic</code></td><td><code>-5</code></td><td>通过 Mimic 反射适配，覆盖 ItemsAdder / MMOItems / Oraxen / Nexo / CraftEngine 等。</td></tr>
+      <tr><td><code>MythicMobsProvider</code></td><td><code>mythicmobs</code></td><td>—</td><td>生物提供者（非 <code>ItemProvider</code>）。</td></tr>
+    </table>
+    <div class="callout warn">
+      <strong>约定：</strong><code>saveBlock</code> 与 <code>loadBlock</code> 必须成对实现；数据格式由适配器自行决定（JSON、Base64 或普通字符串）。所有回调应吞掉自身异常并返回安全值，不要向框架抛异常。
+    </div>
+
+<pre><code>public final class MyProvider implements ItemProvider {
+    @Override public String name() { return "MyItems"; }
+    @Override public boolean isAvailable() { return Bukkit.getPluginManager().getPlugin("MyItems") != null; }
+    @Override public int priority() { return 20; }
+    @Override public boolean isCustomItem(ItemStack item) { /* ... */ }
+    @Override public String idOf(ItemStack item) { /* ... */ }
+    @Override public String saveBlock(Block block) { /* 返回数据字符串或 null */ }
+    @Override public boolean loadBlock(Block block, String data) { /* 还原方块 */ }
+}
+
+ItemProviderAPI.register(new MyProvider());</code></pre>
+
+    <h2 id="context">共享上下文与数据对象</h2>
+
+    <h3>DungeonContext</h3>
+    <p>包名：<code>com.him.dungeons.api.hook.DungeonContext</code>。一次地牢实例的运行时上下文，贯穿整个生命周期。</p>
+    <table>
+      <tr><th>字段 / 方法</th><th>说明</th></tr>
+      <tr><td><code>String dungeonName</code></td><td>地牢配置名。</td></tr>
+      <tr><td><code>Player initiator</code></td><td>发起者；系统/测试模式可能为 <code>null</code>。</td></tr>
+      <tr><td><code>boolean testMode</code></td><td>是否为测试模式实例。</td></tr>
+      <tr><td><code>FileConfiguration config</code></td><td>该地牢的配置。</td></tr>
+      <tr><td><code>Map&lt;String, Object&gt; attrs</code></td><td>线程安全的实例级共享状态，生命周期与实例一致。</td></tr>
+      <tr><td><code>volatile World world</code></td><td>实例世界（创建后可用）。</td></tr>
+      <tr><td><code>volatile String worldName</code></td><td>实例世界名（创建世界前确定）。</td></tr>
+      <tr><td><code>volatile Location spawnLocation</code></td><td>副本出生点（玩家进入前确定）。</td></tr>
+      <tr><td><code>volatile List&lt;RoomInstance&gt; placedRooms</code></td><td>全部已放置房间（生成时可变，勿直接修改）。</td></tr>
+      <tr><td><code>volatile boolean bossDefeated</code></td><td>Boss 是否已击败（<code>BossDefeat</code> 后自动置 <code>true</code>）。</td></tr>
+      <tr><td><code>volatile boolean objectiveComplete</code></td><td>主目标是否完成（外部通过 <code>DungeonAPI.markObjectiveComplete</code> 设置）。</td></tr>
+      <tr><td><code>volatile boolean objectiveFailed</code></td><td>目标是否失败。</td></tr>
+      <tr><td><code>volatile String failureReason</code></td><td>失败原因。</td></tr>
+      <tr><td><code>Set&lt;String&gt; completedSubObjectives</code></td><td>已完成的子目标 ID（线程安全）。</td></tr>
+      <tr><td><code>Map&lt;String, Set&lt;Pos3&gt;&gt; blockMarks</code></td><td>方块标记（线程安全）。</td></tr>
+      <tr><td><code>boolean completeSubObjective(String id)</code></td><td>记录子目标完成。</td></tr>
+      <tr><td><code>void completeObjective()</code></td><td>置主目标完成。</td></tr>
+      <tr><td><code>void failObjective(String reason)</code></td><td>置目标失败并记录原因。</td></tr>
+    </table>
+
+    <h3>RoomInstance</h3>
+    <p>包名：<code>com.him.dungeons.util.RoomInstance</code>。</p>
+    <table>
+      <tr><th>字段</th><th>说明</th></tr>
+      <tr><td><code>String roomType</code></td><td>房间用途：<code>start</code> / <code>normal</code> / <code>boss</code> / <code>fallback</code>。</td></tr>
+      <tr><td><code>String type</code></td><td>房间内容类型：<code>combat</code> / <code>treasure</code> 等。</td></tr>
+      <tr><td><code>String baseName</code></td><td>房间模板基础名。</td></tr>
+      <tr><td><code>Location anchor</code></td><td>房间锚点位置。</td></tr>
+      <tr><td><code>int rotationTimes</code></td><td>旋转次数（0~3）。</td></tr>
+      <tr><td><code>Pos3 size</code></td><td>房间尺寸。</td></tr>
+      <tr><td><code>AABBUtil.AABB aabb</code></td><td>房间世界坐标包围盒。</td></tr>
+      <tr><td><code>List&lt;DoorAnchor&gt; doors</code></td><td>房间门列表。</td></tr>
+      <tr><td><code>List&lt;Integer&gt; usedDoorIndices</code></td><td>已使用的门索引。</td></tr>
+      <tr><td><code>boolean isFallback</code></td><td>是否为兜底房间。</td></tr>
+    </table>
+
+    <h3>Pos3</h3>
+    <p>包名：<code>com.him.dungeons.util.Pos3</code>。不可变整数坐标 <code>(x, y, z)</code>，提供 <code>at</code>、<code>getX/Y/Z</code>、<code>add</code>、<code>subtract</code>、值相等比较与 <code>toString</code>。</p>
+
+    <footer>
+      HimDungeons 6.3 开发者 API 文档 · <a href="https://github.com/HimxhMC/HimDungeons">源码仓库</a>
+    </footer>
+  </main>
+</div>
+</body>
+</html>
