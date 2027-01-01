@@ -3,8 +3,6 @@
 > 让房间自己决定怎么拼 —— 任意尺寸、任意形状、任意门位、原生三维，还能脚本化。
 >
 > Let the rooms decide how they connect — any size, any shape, any door position, native 3D, and scriptable.
->
-> [THIS README IS A NEW ONE.IT WILL BE UPDATED IN MODRINTH AND SPIGOTMC AFTER V6.3 IS PUBLISHED.]
 
 **最新版本、更新日志与问题反馈 / Latest release, changelog & issues:** [Releases](https://github.com/HimxhMC/HimDungeons/releases) · [Issues](https://github.com/HimxhMC/HimDungeons/issues) · [HimDSL](https://github.com/HimxhMC/HimDSL/wiki)
 
@@ -38,14 +36,15 @@ HimDungeons takes a fundamentally different approach: each room declares where i
 | 模块 / Module | 能力 / Capabilities |
 |---|---|
 | 生成内核 / Generator | 门锚点双向匹配、四向旋转、原生三维、AABB 防重叠、可选 BFS 连通性校验、世界池复用、异步生成、NMS 快速粘贴、房间/装饰全局次数约束、分支前瞻回溯、死路修复与连接走廊 / Bidirectional door anchoring, 4-way rotation, native 3D, AABB overlap prevention, optional BFS connectivity check, world pool reuse, async generation, NMS fast paste, global count constraints for rooms/decorations, branch lookahead with backtracking, dead-end fixing and connecting corridors |
-| 目标系统 / Objectives | 统一条件列表：破坏/放置/交互/实体/背包/方块状态/回出生点/Boss；AND/OR、顺序/并行、随机次数、房间与房间类型限定、橙色 BossBar、生成后目标定位 / Unified condition list: break/place/interact/entity/inventory/block state/return to spawn/Boss; AND/OR, sequential/parallel, random counts, room and room-type restrictions, orange BossBar, post-generation objective locating |
-| 玩法 / Gameplay | 多人组队、计时与倒计时警告、超时动作、失败惩罚、存档点/重生模式、Boss 与分阶段、战利品表、奖励与首通加成、按人数缩放、原版 GameRule 覆盖、导航指南针与 ActionBar 距离 / Multiplayer teams, timer and countdown warnings, timeout actions, failure penalties, checkpoints/respawn modes, Boss and phases, loot tables, rewards and first-clear bonus, party-size scaling, vanilla GameRule overrides, navigation compass and ActionBar distance |
-| 编辑器 GUI / Editor | 箱子 GUI + Paper 原生 Dialog 编辑器、顶部窄翻页与紧凑单行条目、底部操作按钮行、内联配置表单、返回/退出自动保存、GameRule 分页页、脚本多行编辑器与语法高亮/高亮配色、房间/门/箱子/出生点/装饰/列表/映射表/脚本/打包/开放平台全可视化 / Chest GUI + Paper native Dialog editor, top compact pagination and single-line rows, bottom action row, inline config forms, auto-save on back/exit, GameRule paged page, multi-line script editor with syntax highlighting and highlight palette, full visualization for rooms/doors/chests/spawn points/decorations/lists/mapping tables/scripts/packaging/open platform |
+| 目标系统 / Objectives | 统一条件列表：破坏/放置/交互/实体/背包/方块状态/回出生点/Boss；AND/OR、顺序/并行、随机次数、房间与房间类型限定、按条件动态生成 Boss、橙色 BossBar、生成后目标定位 / Unified condition list: break/place/interact/entity/inventory/block state/return to spawn/Boss; AND/OR, sequential/parallel, random counts, room and room-type restrictions, dynamic Boss spawning per condition, orange BossBar, post-generation objective locating |
+| 玩法 / Gameplay | 多人组队、计时与倒计时警告、超时动作、失败惩罚、存档点/重生模式、Boss 与分阶段、战利品表、奖励与首通加成、按人数缩放、原版 GameRule 覆盖、导航指南针与 ActionBar 距离、地牢商店与地牢限定合成表 / Multiplayer teams, timer and countdown warnings, timeout actions, failure penalties, checkpoints/respawn modes, Boss and phases, loot tables, rewards and first-clear bonus, party-size scaling, vanilla GameRule overrides, navigation compass and ActionBar distance, in-dungeon shops and dungeon-restricted recipes |
+| 商店与合成表 / Shops & Recipes | 地牢内商店（`dungeonInstance.shops.*`）：Vault / PlayerPoints / 经验 / 物品四种货币、多物品奖励、买/卖价格、经验返还、买多阶梯折扣、批量交易、Dialog 与箱子双界面、`/dg shop`；地牢限定合成表（`dungeonInstance.recipes.*`）：工作台有序/无序、熔炉、烟熏炉、高炉、营火、切石机、锻造台，注册原版配方保留原版进度 UI，仅地牢内生效；编辑即时写盘，商店重开生效、配方下次进本生效 / In-dungeon shops (`dungeonInstance.shops.*`): vault/points/exp/item currencies, multi-item rewards, buy/sell prices, exp refund, tiered bulk discounts, bulk trading, Dialog and chest UIs, `/dg shop`; dungeon-restricted recipes (`dungeonInstance.recipes.*`): shaped/shapeless workbench, furnace, smoker, blast furnace, campfire, stonecutter, smithing table, registered as vanilla recipes to keep vanilla progress UIs, active only inside the dungeon; edits write immediately, shops apply on reopen and recipes on next dungeon entry |
+| 编辑器 GUI / Editor | 箱子 GUI + Paper 原生 Dialog 编辑器、顶部窄翻页与紧凑条目、Footer 固定按钮、内联配置表单与多参数添加表单（房间选择器、门朝向预填）、实例修改页 4 页签、GameRule 搜索、返回/退出自动保存、脚本列表与多行高亮编辑器、读取主手/快捷栏前先退出 GUI、ViaVersion 旧客户端自动回退；房间/门/箱子/出生点/装饰/商店/合成表/列表/映射表/脚本/打包/开放平台全可视化 / Chest GUI + Paper native Dialog editor, top compact pagination and entries, pinned footer buttons, inline config forms and multi-parameter add forms (room picker, facing guess), 4-tab instance edit page, GameRule search, auto-save on back/exit, script list and multi-line highlighted editor, leaves the GUI before reading hand/hotbar items, auto-fallback for older ViaVersion clients; full visualization for rooms/doors/chests/spawn points/decorations/shops/recipes/lists/mapping tables/scripts/packaging/open platform |
 | HimDSL 脚本 / Scripting | 内置脚本运行时（有原生 HimDSL 插件时自动休眠）、结构体/构造链/继承/泛型/强制转换、`print`/`say`/`runcmd` 等内置函数、地牢启动自动运行 `<dungeon>/code`、服务器启动运行 `onServerLoad.himdsl` / Built-in script runtime (auto-dormant when native HimDSL plugin is present), structs/constructor chaining/inheritance/generics/casts, built-in functions such as `print`/`say`/`runcmd`, auto-run `<dungeon>/code` on dungeon start, run `onServerLoad.himdsl` on server start |
 | 多插件生态 / Providers | MythicMobs 4.x/5.x、Slimefun、ItemsAdder / Mimic 自定义方块、Vault、PlaceholderAPI、Parties 快照导入、自带队伍系统 / MythicMobs 4.x/5.x, Slimefun, ItemsAdder / Mimic custom blocks, Vault, PlaceholderAPI, Parties snapshot import, built-in party system |
 | 开放平台 / Open Platform | 从 GitHub Releases 搜索/下载第三方地牢包，直链优先 + API 回退、多线程 Range 分段下载与断点续传、SHA256 校验、安全解压、异常文件扫描、NBT 可读化、脚本人工核查、未核查禁止启动、导出打包向导 / Search/download third-party dungeon packs from GitHub Releases, direct link first + API fallback, multi-threaded Range segmented download with resume, SHA256 verification, safe extraction, abnormal file scanning, NBT readability conversion, manual script review, unverified packs cannot start, export packaging wizard |
 | 统计 / Stats | 每地牢 `stats.yml` 胜利与最快记录、SQLite 通关记录、排行榜 GUI、分时段统计、PlaceholderAPI 变量 / Per-dungeon `stats.yml` wins and fastest records, SQLite run records, leaderboard GUI, time-period statistics, PlaceholderAPI placeholders |
-| 扩展 API / API | 15 个 Bukkit 事件、30 个分级钩子（L1~L5）、`DungeonAPI` / `BossAPI` / `ObjectiveAPI` / `ItemProviderAPI`、`DungeonContext.attrs` 共享状态 / 15 Bukkit events, 30 leveled hooks (L1~L5), `DungeonAPI` / `BossAPI` / `ObjectiveAPI` / `ItemProviderAPI`, `DungeonContext.attrs` shared state |
+| 扩展 API / API | 15 个 Bukkit 事件、30 个分级钩子（L1~L5）、`DungeonAPI` / `BossAPI` / `ObjectiveAPI` / `ItemProviderAPI`、`DungeonContext.attrs` 共享状态、在线 API 文档站 / 15 Bukkit events, 30 leveled hooks (L1~L5), `DungeonAPI` / `BossAPI` / `ObjectiveAPI` / `ItemProviderAPI`, `DungeonContext.attrs` shared state, online API docs site |
 
 ---
 
@@ -215,6 +214,17 @@ Distance-type navigation is off by default; objective positions are only generat
 
 ---
 
+## 地牢商店与合成表 · Dungeon Shops & Recipes
+
+- **地牢内商店**：配置在 `dungeonInstance.shops.<商店ID>`，支持 Vault 金币、PlayerPoints 点券、经验、物品四种货币；商品可配置多物品奖励、买/卖价格、经验返还、买多阶梯折扣与批量交易。Dialog 与箱子双界面（Dialog 为分页条目 + 文字链接，箱子为 36 格分页）；地牢内用 `/dg shop [商店ID]` 打开，管理员可用 `/dg shop <地牢> <商店ID>` 预览。商店配置修改后重开商店即生效，无需热重载。
+- **地牢限定合成表**：配置在 `dungeonInstance.recipes.<配方ID>`，支持工作台（有序/无序）、熔炉、烟熏炉、高炉、营火、切石机、锻造台。插件将其注册为原版配方并按地牢限定玩家生效——原版合成/熔炼/切石/锻造界面与进度条正常显示，地牢外或其他地牢的临时配方会被拦截；修改后下次进入地牢生效。
+- **编辑器入口**：实例修改页槽 15/16 添加或移除商店/合成表，`/dg edit <地牢> shops` / `recipes` 子命令直达；配方支持一次从快捷栏读取（工作台读快捷栏 1-9 + 副手产物，熔炉/营火/切石机读快捷栏第 1 格 + 副手，锻造台读快捷栏 1/2/3 + 副手）。
+- **In-dungeon shops**: configured under `dungeonInstance.shops.<shopId>`, supporting Vault coins, PlayerPoints, experience, and item currencies; entries support multi-item rewards, buy/sell prices, exp refund, tiered bulk discounts, and bulk trading. Both Dialog and chest UIs (paged entries + text links in Dialog, 36-slot paged chest otherwise); open in-dungeon with `/dg shop [shopId]`, admins preview with `/dg shop <dungeon> <shopId>`. Shop edits apply when the shop is reopened, no hot reload needed.
+- **Dungeon-restricted recipes**: configured under `dungeonInstance.recipes.<recipeId>`, supporting shaped/shapeless workbench, furnace, smoker, blast furnace, campfire, stonecutter, and smithing table. Registered as vanilla recipes and enforced per dungeon — vanilla crafting/smelting/stonecutting/smithing UIs and progress bars work normally, while temporary recipes outside the dungeon or from another dungeon are blocked; edits apply on the next dungeon entry.
+- **Editor entry**: instance edit page slots 15/16 add or remove shops/recipes, and `/dg edit <dungeon> shops` / `recipes` subcommands jump straight in; recipes can read the hotbar at once (workbench reads hotbar 1-9 + offhand result; furnace/campfire/stonecutter read hotbar slot 1 + offhand; smithing reads hotbar 1/2/3 + offhand).
+
+---
+
 ## 编辑器 GUI · Editor GUI
 
 - **两种模式**：默认箱子 GUI；当服务端为 Paper 1.21.7+、客户端协议 ≥ 771（1.21.6+）且全局配置 `editor.dialog-gui: true` 时，自动切换为 Paper 原生 Dialog 对话框界面，否则回退箱子 GUI。
@@ -339,6 +349,8 @@ The built-in party system (`PartyService`) does not depend on Parties: `/dg part
 ---
 
 ## 开发者 API · Developer API
+
+完整 API 文档 / Full API docs: https://himxhmc.github.io/HimDungeons/ （源码位于 `docs/`）
 
 ### 事件 / Events（15 个 / 15 events）
 
@@ -605,7 +617,7 @@ dungeonInstance:
   shops:
     main:
       title: "&a地牢商店"
-      currency: vault          # vault / points / exp
+      currency: vault          # vault / points / exp / item
       allow-sell: true
       bulk-discount: true
       bulk-threshold: 5
